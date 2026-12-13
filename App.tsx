@@ -230,7 +230,7 @@ export default function App() {
       const { data: matchedAccount, error: dbError } = await supabase
         .from('users')
         .select('*')
-        .or(`email.eq.${identifier},nim.eq.${identifier}`)
+        .or(`email.eq."${identifier}",nim.eq."${identifier}"`)
         .eq('password', pass)
         .maybeSingle();
 
@@ -288,7 +288,7 @@ export default function App() {
       const { data: existing, error: checkError } = await supabase
         .from('users')
         .select('id')
-        .or(`email.eq.${cleanEmail},nim.eq.${cleanNim}`)
+        .or(`email.eq."${cleanEmail}",nim.eq."${cleanNim}"`)
         .maybeSingle();
 
       if (checkError) {
