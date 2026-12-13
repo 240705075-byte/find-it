@@ -1,20 +1,2114 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Image,
+  Linking,
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import api from './services/api';
+import styles from './styles/appStyles';
+import { ItemStatus, LostFoundItem, NewLostFoundItem, UserProfile } from './types/item';
+import { getApiErrorMessage } from './utils/errorHelper';
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+interface ApiProductResponse {
+  id: number;
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  image: string;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+interface FlashMessage {
+  text: string;
+  type: 'success' | 'error';
+}
+
+interface ChatBubble {
+  id: string;
+  senderName: string;
+  text: string;
+  time: string;
+}
+
+interface ChatThread {
+  id: string;
+  itemId: number;
+  itemTitle: string;
+  partnerName: string;
+  partnerPhone: string;
+  messages: ChatBubble[];
+}
+
+interface RegisteredAccount extends UserProfile {
+  password: string;
+}
+
+type AuthScreen = 'splash' | 'main' | 'login' | 'register' | 'app';
+type AppTab = 'beranda' | 'cari' | 'laporan' | 'profil';
+type SubScreen = null | 'detail' | 'hubungi' | 'satpam' | 'chat_room';
+
+const DEFAULT_IMAGE = 'https://fakestoreapi.com/img/81fPKd-2AYL._AC_SL1500_.jpg';
+const LOKASI_KAMPUS = [
+  'Gedung FST',
+  'Perpustakaan Pusat',
+  'Kantin Utama',
+  'Masjid Kampus',
+  'Pos Satpam Gerbang',
+];
+
+export default function App() {
+  // 1. State Navigasi & Autentikasi Ketat
+  const [authScreen, setAuthScreen] = useState<AuthScreen>('splash');
+  const [activeTab, setActiveTab] = useState<AppTab>('beranda');
+  const [subScreen, setSubScreen] = useState<SubScreen>(null);
+  const [selectedItem, setSelectedItem] = useState<LostFoundItem | null>(null);
+
+  // Daftar Akun Terdaftar (Wajib cocok saat Login)
+  const [registeredAccounts, setRegisteredAccounts] = useState<RegisteredAccount[]>([
+    {
+      name: 'Muhammad Naufal',
+      nim: '240705075',
+      email: '240705075@student.ar-raniry.ac.id',
+      phone: '0812-3456-7890',
+      password: '123456',
+    },
+  ]);
+
+  const [user, setUser] = useState<UserProfile>({
+    name: 'Muhammad Naufal',
+    nim: '240705075',
+    email: '240705075@student.ar-raniry.ac.id',
+    phone: '0812-3456-7890',
+  });
+
+  const [authName, setAuthName] = useState('');
+  const [authNim, setAuthNim] = useState('');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPhone, setAuthPhone] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // State Edit Profil (Nama & Nomor WA)
+  const [isEditingProfile, setIsEditingProfile] = useState<boolean>(false);
+  const [editProfileName, setEditProfileName] = useState<string>(user.name);
+  const [editProfilePhone, setEditProfilePhone] = useState<string>(user.phone);
+
+  // 2. State Data REST API (GET, POST, PUT, DELETE)
+  const [items, setItems] = useState<LostFoundItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // 3. State Flash Notification
+  const [flash, setFlash] = useState<FlashMessage | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // 4. State Beranda & Pencarian
+  const [homeCategory, setHomeCategory] = useState<string>('Semua');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [statusFilter, setStatusFilter] = useState<'Semua' | ItemStatus>('Semua');
+
+  // 5. State Form Laporan Saya (POST & PUT + Upload Foto + Nomor WA)
+  const [title, setTitle] = useState<string>('');
+  const [category, setCategory] = useState<string>('Barang Pribadi');
+  const [location, setLocation] = useState<string>('Gedung FST');
+  const [reporterPhone, setReporterPhone] = useState<string>(user.phone);
+  const [status, setStatus] = useState<ItemStatus>('Hilang');
+  const [description, setDescription] = useState<string>('');
+  const [imageUri, setImageUri] = useState<string>('');
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  // 6. State Hubungi Pelapor, Ruang Chat 2 Arah & Pos Satpam
+  const [contactMessage, setContactMessage] = useState<string>('');
+  const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState<string>('');
+
+  const [chatThreads, setChatThreads] = useState<ChatThread[]>([
+    {
+      id: 'thread-init-1',
+      itemId: 1,
+      itemTitle: 'Fjallraven - Foldsack No. 1 Backpack',
+      partnerName: 'Rizky Pratama',
+      partnerPhone: '0812-6500-9988',
+      messages: [
+        {
+          id: 'm-1',
+          senderName: 'Rizky Pratama',
+          text: 'Halo bang, tas ransel biru ini tadi saya lihat tertinggal di ruang baca FST.',
+          time: '14:20 WIB',
+        },
+      ],
+    },
+  ]);
+
+  const [officerName, setOfficerName] = useState<string>('Pak Hendra (Pos Gerbang Utama)');
+  const [handoverNote, setHandoverNote] = useState<string>('');
+
+  const getCurrentTime = (): string => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm} WIB`;
+  };
+
+  const showFlash = (text: string, type: 'success' | 'error' = 'success'): void => {
+    if (flashTimer.current) clearTimeout(flashTimer.current);
+    setFlash({ text, type });
+    flashTimer.current = setTimeout(() => {
+      setFlash(null);
+    }, 3000);
+  };
+
+  const resetForm = (): void => {
+    setTitle('');
+    setCategory('Barang Pribadi');
+    setLocation('Gedung FST');
+    setReporterPhone(user.phone);
+    setStatus('Hilang');
+    setDescription('');
+    setImageUri('');
+    setEditingId(null);
+  };
+
+  const resetAuthInputs = (): void => {
+    setAuthName('');
+    setAuthNim('');
+    setAuthEmail('');
+    setAuthPhone('');
+    setAuthPassword('');
+    setAuthError(null);
+  };
+
+  // Fungsi menambahkan pesan ke thread chat (buat baru jika belum ada)
+  const upsertChatMessage = (
+    item: LostFoundItem,
+    sender: string,
+    text: string
+  ): string => {
+    const existing = chatThreads.find(
+      (t) => t.itemId === item.id && t.partnerName === item.reporterName
+    );
+    const bubble: ChatBubble = {
+      id: String(Date.now()),
+      senderName: sender,
+      text,
+      time: getCurrentTime(),
+    };
+
+    if (existing) {
+      setChatThreads((prev) =>
+        prev.map((t) =>
+          t.id === existing.id ? { ...t, messages: [...t.messages, bubble] } : t
+        )
+      );
+      return existing.id;
+    }
+
+    const newThreadId = `thread-${Date.now()}`;
+    const newThread: ChatThread = {
+      id: newThreadId,
+      itemId: item.id,
+      itemTitle: item.title,
+      partnerName: item.reporterName,
+      partnerPhone: item.reporterPhone,
+      messages: [bubble],
+    };
+    setChatThreads((prev) => [newThread, ...prev]);
+    return newThreadId;
+  };
+
+  // Validasi & Proses Login
+  const handleLogin = (): void => {
+    const identifier = authEmail.trim().toLowerCase();
+    const pass = authPassword.trim();
+
+    if (!identifier || !pass) {
+      setAuthError('Email/NIM dan kata sandi wajib diisi.');
+      return;
+    }
+
+    const matchedAccount = registeredAccounts.find(
+      (acc) =>
+        (acc.email.toLowerCase() === identifier || acc.nim.toLowerCase() === identifier) &&
+        acc.password === pass
+    );
+
+    if (!matchedAccount) {
+      setAuthError('Akun tidak ditemukan atau kata sandi salah. Silakan daftar terlebih dahulu.');
+      return;
+    }
+
+    setUser({
+      name: matchedAccount.name,
+      nim: matchedAccount.nim,
+      email: matchedAccount.email,
+      phone: matchedAccount.phone,
+    });
+    setReporterPhone(matchedAccount.phone);
+    setEditProfileName(matchedAccount.name);
+    setEditProfilePhone(matchedAccount.phone);
+    resetAuthInputs();
+    setAuthScreen('app');
+    showFlash(`Selamat datang kembali, ${matchedAccount.name}!`);
+  };
+
+  // Validasi & Proses Daftar Akun Baru
+  const handleRegister = (): void => {
+    const cleanName = authName.trim();
+    const cleanNim = authNim.trim();
+    const cleanEmail = authEmail.trim().toLowerCase();
+    const cleanPhone = authPhone.trim();
+    const cleanPass = authPassword.trim();
+
+    if (!cleanName || !cleanNim || !cleanEmail || !cleanPhone || !cleanPass) {
+      setAuthError('Semua kolom wajib diisi untuk mendaftarkan akun.');
+      return;
+    }
+
+    if (cleanPass.length < 6) {
+      setAuthError('Kata sandi minimal harus 6 karakter.');
+      return;
+    }
+
+    const alreadyExists = registeredAccounts.some(
+      (acc) =>
+        acc.email.toLowerCase() === cleanEmail ||
+        acc.nim.toLowerCase() === cleanNim.toLowerCase()
+    );
+
+    if (alreadyExists) {
+      setAuthError('Email atau NIM sudah terdaftar. Silakan langsung masuk.');
+      return;
+    }
+
+    const newAccount: RegisteredAccount = {
+      name: cleanName,
+      nim: cleanNim,
+      email: cleanEmail,
+      phone: cleanPhone,
+      password: cleanPass,
+    };
+
+    setRegisteredAccounts((prev) => [...prev, newAccount]);
+    resetAuthInputs();
+    setAuthEmail(cleanEmail);
+    setAuthScreen('login');
+    showFlash('Pendaftaran berhasil! Silakan masuk dengan akun yang baru dibuat.');
+  };
+
+  const pickImage = async (): Promise<void> => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      showFlash('Izin akses galeri diperlukan untuk memilih foto.', 'error');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 0.7,
+    });
+
+    if (!result.canceled && result.assets.length > 0) {
+      setImageUri(result.assets[0].uri);
+    }
+  };
+
+  const openWhatsApp = async (phone: string, text: string): Promise<void> => {
+    const cleaned = phone.replace(/[^0-9]/g, '');
+    const waNumber = cleaned.startsWith('0') ? `62${cleaned.slice(1)}` : cleaned;
+    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+    const supported = await Linking.canOpenURL(url);
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      showFlash('WhatsApp tidak terpasang di perangkat ini.', 'error');
+    }
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAuthScreen('main');
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // [GET] Ambil daftar barang dari FakeStoreAPI
+  const fetchItems = async (signal?: AbortSignal): Promise<void> => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api.get<ApiProductResponse[]>('/products', {
+        params: { limit: 8 },
+        signal,
+      });
+
+      const mappedItems: LostFoundItem[] = res.data.map((prod, index) => ({
+        id: prod.id,
+        title: prod.title,
+        category: prod.category,
+        description: prod.description,
+        location: LOKASI_KAMPUS[index % LOKASI_KAMPUS.length],
+        status: index % 3 === 0 ? 'Hilang' : index % 3 === 1 ? 'Ditemukan' : 'Di Pos Satpam',
+        reporterName: index === 0 ? user.name : `Pelapor #${prod.id}`,
+        reporterPhone: index === 0 ? user.phone : `0812-6500-112${index}`,
+        image: prod.image,
+        date: '11 Des 2026',
+        isMine: index === 0,
+      }));
+
+      setItems(mappedItems);
+    } catch (err) {
+      const msg = getApiErrorMessage(err);
+      if (msg) {
+        setError(msg);
+        showFlash(msg, 'error');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchItems(controller.signal);
+    return () => {
+      controller.abort();
+      if (flashTimer.current) clearTimeout(flashTimer.current);
+    };
+  }, []);
+
+  // [POST & PUT] Simpan Laporan Baru atau Perbarui Laporan
+  const handleSaveReport = async (): Promise<void> => {
+    if (!title.trim() || !description.trim() || !location.trim() || !reporterPhone.trim()) {
+      showFlash('Mohon lengkapi nama barang, lokasi, nomor WA, dan deskripsi.', 'error');
+      return;
+    }
+
+    const currentItem = editingId !== null ? items.find((i) => i.id === editingId) : undefined;
+    setSubmitting(true);
+
+    try {
+      if (editingId !== null && currentItem) {
+        const updatedImage = imageUri || currentItem.image;
+        const payload = {
+          title: title.trim(),
+          price: 0,
+          description: description.trim(),
+          category: category.trim(),
+          image: updatedImage,
+        };
+
+        await api.put(`/products/${editingId}`, payload);
+
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === editingId
+              ? {
+                  ...item,
+                  title: title.trim(),
+                  category: category.trim(),
+                  location: location.trim(),
+                  reporterPhone: reporterPhone.trim(),
+                  status,
+                  description: description.trim(),
+                  image: updatedImage,
+                }
+              : item
+          )
+        );
+        resetForm();
+        showFlash(`Perubahan pada laporan #${editingId} berhasil disimpan.`);
+      } else {
+        const finalImage = imageUri || DEFAULT_IMAGE;
+        const newPayload: NewLostFoundItem = {
+          title: title.trim(),
+          category: category.trim() || 'Umum',
+          description: description.trim(),
+          location: location.trim(),
+          status,
+          reporterName: user.name,
+          reporterPhone: reporterPhone.trim(),
+          image: finalImage,
+          date: 'Hari ini',
+          isMine: true,
+        };
+
+        const res = await api.post<{ id: number }>('/products', {
+          title: newPayload.title,
+          price: 0,
+          description: newPayload.description,
+          category: newPayload.category,
+          image: newPayload.image,
+        });
+
+        const isDuplicate = items.some((i) => i.id === res.data.id);
+        const safeId = isDuplicate ? Date.now() : res.data.id;
+
+        setItems((prev) => [{ ...newPayload, id: safeId }, ...prev]);
+        resetForm();
+        showFlash('Laporan baru berhasil ditambahkan ke katalog.');
+      }
+    } catch (err) {
+      const msg = getApiErrorMessage(err);
+      if (msg) showFlash(msg, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const startEdit = (item: LostFoundItem): void => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setCategory(item.category);
+    setLocation(item.location);
+    setReporterPhone(item.reporterPhone);
+    setStatus(item.status);
+    setDescription(item.description);
+    setImageUri(item.image);
+    setActiveTab('laporan');
+    setSubScreen(null);
+  };
+
+  // [DELETE] Hapus Laporan
+  const handleDelete = async (id: number): Promise<void> => {
+    try {
+      await api.delete(`/products/${id}`);
+      setItems((prev) => prev.filter((item) => item.id !== id));
+      if (editingId === id) resetForm();
+      if (selectedItem?.id === id) setSubScreen(null);
+      showFlash(`Laporan #${id} berhasil dihapus dari daftar.`);
+    } catch (err) {
+      const msg = getApiErrorMessage(err);
+      if (msg) showFlash(msg, 'error');
+    }
+  };
+
+  // [PUT] Serahkan Barang ke Pos Satpam
+  const handleHandoverToSecurity = async (): Promise<void> => {
+    if (!selectedItem) return;
+    setSubmitting(true);
+    try {
+      await api.put(`/products/${selectedItem.id}`, {
+        title: selectedItem.title,
+        price: 0,
+        description: selectedItem.description,
+        category: selectedItem.category,
+        image: selectedItem.image,
+      });
+
+      const updatedItem: LostFoundItem = {
+        ...selectedItem,
+        status: 'Di Pos Satpam',
+        location: officerName,
+        description: `${selectedItem.description}\n[Catatan Pos Satpam: ${
+          handoverNote.trim() || 'Barang telah dititipkan ke petugas piket.'
+        }]`,
+      };
+
+      setItems((prev) => prev.map((i) => (i.id === selectedItem.id ? updatedItem : i)));
+      setSelectedItem(updatedItem);
+      setHandoverNote('');
+      setSubScreen('detail');
+      showFlash('Status barang diperbarui: Diserahkan ke Pos Satpam.');
+    } catch (err) {
+      const msg = getApiErrorMessage(err);
+      if (msg) showFlash(msg, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const renderStatusBadge = (itemStatus: ItemStatus) => {
+    const boxStyle =
+      itemStatus === 'Hilang'
+        ? styles.statusHilang
+        : itemStatus === 'Ditemukan'
+        ? styles.statusDitemukan
+        : styles.statusSatpam;
+    const textStyle =
+      itemStatus === 'Hilang'
+        ? styles.statusTextHilang
+        : itemStatus === 'Ditemukan'
+        ? styles.statusTextDitemukan
+        : styles.statusTextSatpam;
+
+    return (
+      <View style={[styles.statusBadge, boxStyle]}>
+        <Text style={textStyle}>{itemStatus}</Text>
+      </View>
+    );
+  };
+
+  // ================= LAYAR 1: LOADING / SPLASH PAGE =================
+  if (authScreen === 'splash') {
+    return (
+      <View style={styles.splashContainer}>
+        <View style={styles.splashLogoBox}>
+          <Ionicons name="search" size={40} color="#FFFFFF" />
+        </View>
+        <Text style={styles.splashTitle}>Find It</Text>
+        <Text style={styles.splashSub}>
+          Aplikasi Pelaporan Barang Hilang & Temuan Kampus
+        </Text>
+        <ActivityIndicator size="small" color="#60A5FA" style={{ marginTop: 24 }} />
+      </View>
+    );
+  }
+
+  // ================= LAYAR MAIN (WELCOME) =================
+  if (authScreen === 'main') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={[styles.container, styles.authContainer]}>
+          <View style={styles.authBadge}>
+            <Text style={styles.authBadgeText}>Find It • Lost & Found</Text>
+          </View>
+          <Text style={styles.authTitle}>Temukan Kembali Barangmu Lebih Cepat</Text>
+          <Text style={styles.authSubtitle}>
+            Laporkan barang hilang, umumkan barang temuan, atau titipkan langsung ke Pos Satpam kampus secara transparan.
+          </Text>
+          <TouchableOpacity
+            style={[styles.btnBlue, { marginBottom: 12 }]}
+            onPress={() => {
+              resetAuthInputs();
+              setAuthScreen('login');
+            }}
+          >
+            <Text style={styles.btnText}>Masuk ke Akun</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.btnOutline}
+            onPress={() => {
+              resetAuthInputs();
+              setAuthScreen('register');
+            }}
+          >
+            <Text style={styles.btnOutlineText}>Daftar Akun Baru</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ================= LAYAR MASUK (LOGIN VALIDASI KETAT) =================
+  if (authScreen === 'login') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={[styles.container, styles.authContainer]}>
+          <Text style={styles.authTitle}>Masuk ke Find It</Text>
+          <Text style={styles.authSubtitle}>
+            Masukkan Email atau NIM beserta kata sandi akun yang sudah terdaftar.
+          </Text>
+
+          {flash && (
+            <View
+              style={[
+                styles.flashBar,
+                { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+                flash.type === 'error' ? styles.flashError : styles.flashSuccess,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.flashText,
+                  { color: flash.type === 'error' ? '#991B1B' : '#065F46' },
+                ]}
+              >
+                {flash.text}
+              </Text>
+            </View>
+          )}
+
+          {authError && (
+            <View
+              style={[
+                styles.flashBar,
+                styles.flashError,
+                { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+              ]}
+            >
+              <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
+              <Text style={[styles.flashText, { color: '#991B1B' }]}>{authError}</Text>
+            </View>
+          )}
+
+          <Text style={styles.label}>Email / NIM</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Contoh: 240705075@student.ar-raniry.ac.id"
+            value={authEmail}
+            onChangeText={(val) => {
+              setAuthEmail(val);
+              if (authError) setAuthError(null);
+            }}
+            autoCapitalize="none"
+          />
+          <Text style={styles.label}>Kata Sandi</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Masukkan kata sandi..."
+            secureTextEntry
+            value={authPassword}
+            onChangeText={(val) => {
+              setAuthPassword(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+
+          <Text style={{ fontSize: 11.5, color: '#64748B', marginBottom: 12 }}>
+            Akun Demo: <Text style={{ fontWeight: '700' }}>240705075</Text> • Sandi:{' '}
+            <Text style={{ fontWeight: '700' }}>123456</Text>
+          </Text>
+
+          <TouchableOpacity
+            style={[styles.btnBlue, { marginBottom: 14 }]}
+            onPress={handleLogin}
+          >
+            <Text style={styles.btnText}>Masuk Sekarang</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              resetAuthInputs();
+              setAuthScreen('register');
+            }}
+          >
+            <Text style={{ textAlign: 'center', color: '#2563EB', fontWeight: '600' }}>
+              Belum punya akun? Daftar di sini
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ================= LAYAR DAFTAR (REGISTER) =================
+  if (authScreen === 'register') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
+          <Text style={styles.authTitle}>Daftar Akun Find It</Text>
+          <Text style={styles.authSubtitle}>
+            Lengkapi seluruh data diri di bawah agar akun dapat digunakan untuk masuk.
+          </Text>
+
+          {authError && (
+            <View
+              style={[
+                styles.flashBar,
+                styles.flashError,
+                { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+              ]}
+            >
+              <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
+              <Text style={[styles.flashText, { color: '#991B1B' }]}>{authError}</Text>
+            </View>
+          )}
+
+          <Text style={styles.label}>Nama Lengkap</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Nama lengkap sesuai KTM..."
+            value={authName}
+            onChangeText={(val) => {
+              setAuthName(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+          <Text style={styles.label}>NIM</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Contoh: 240705075"
+            value={authNim}
+            onChangeText={(val) => {
+              setAuthNim(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+          <Text style={styles.label}>Nomor WhatsApp</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Contoh: 0812-3456-7890"
+            value={authPhone}
+            onChangeText={(val) => {
+              setAuthPhone(val);
+              if (authError) setAuthError(null);
+            }}
+            keyboardType="phone-pad"
+          />
+          <Text style={styles.label}>Email</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="email@student.ar-raniry.ac.id"
+            value={authEmail}
+            onChangeText={(val) => {
+              setAuthEmail(val);
+              if (authError) setAuthError(null);
+            }}
+            autoCapitalize="none"
+          />
+          <Text style={styles.label}>Kata Sandi</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Minimal 6 karakter"
+            secureTextEntry
+            value={authPassword}
+            onChangeText={(val) => {
+              setAuthPassword(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+          <TouchableOpacity
+            style={[styles.btnPrimary, { marginTop: 8, marginBottom: 14 }]}
+            onPress={handleRegister}
+          >
+            <Text style={styles.btnText}>Daftar Akun Sekarang</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              resetAuthInputs();
+              setAuthScreen('login');
+            }}
+          >
+            <Text style={{ textAlign: 'center', color: '#2563EB', fontWeight: '600' }}>
+              Sudah punya akun? Masuk
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // Kalkulasi Statistik & Filter Data
+  const countHilang = items.filter((i) => i.status === 'Hilang').length;
+  const countDitemukan = items.filter((i) => i.status === 'Ditemukan').length;
+  const countSatpam = items.filter((i) => i.status === 'Di Pos Satpam').length;
+
+  const homeCategories = ['Semua', ...Array.from(new Set(items.map((i) => i.category)))];
+  const homeFilteredItems = items.filter(
+    (item) => homeCategory === 'Semua' || item.category === homeCategory
+  );
+
+  const searchFilteredItems = items.filter((item) => {
+    const matchStatus = statusFilter === 'Semua' || item.status === statusFilter;
+    const q = searchQuery.toLowerCase();
+    const matchQuery =
+      item.title.toLowerCase().includes(q) ||
+      item.location.toLowerCase().includes(q) ||
+      item.category.toLowerCase().includes(q);
+    return matchStatus && matchQuery;
+  });
+
+  const myItems = items.filter((item) => item.isMine);
+  const activeThread = chatThreads.find((t) => t.id === activeThreadId) || null;
+
+  // ================= SUB-LAYAR: RUANG CHAT 2 ARAH (DARI KOTAK MASUK / HUBUNGI) =================
+  if (subScreen === 'chat_room' && activeThread) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          {/* Header Ruang Chat */}
+          <View style={styles.topHeader}>
+            <TouchableOpacity
+              onPress={() => setSubScreen(null)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}
+            >
+              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.heading} numberOfLines={1}>
+                  {activeThread.partnerName}
+                </Text>
+                <Text style={styles.subheading} numberOfLines={1}>
+                  Barang: {activeThread.itemTitle}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#ECFDF5',
+                paddingHorizontal: 10,
+                paddingVertical: 7,
+                borderRadius: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+              }}
+              onPress={() =>
+                openWhatsApp(
+                  activeThread.partnerPhone,
+                  `Halo ${activeThread.partnerName}, melanjutkan chat dari Find It terkait "${activeThread.itemTitle}".`
+                )
+              }
+            >
+              <Ionicons name="logo-whatsapp" size={16} color="#059669" />
+              <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#059669' }}>
+                WhatsApp
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Daftar Gelembung Chat */}
+          <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
+            <View
+              style={{
+                backgroundColor: '#EFF6FF',
+                padding: 10,
+                borderRadius: 10,
+                marginBottom: 14,
+                borderWidth: 1,
+                borderColor: '#BFDBFE',
+              }}
+            >
+              <Text style={{ fontSize: 11.5, color: '#1E40AF', textAlign: 'center' }}>
+                Percakapan langsung terkait laporan{' '}
+                <Text style={{ fontWeight: '700' }}>{activeThread.itemTitle}</Text>
+              </Text>
+            </View>
+
+            {activeThread.messages.map((msg) => {
+              const isMe = msg.senderName === user.name;
+              return (
+                <View
+                  key={msg.id}
+                  style={{
+                    alignSelf: isMe ? 'flex-end' : 'flex-start',
+                    maxWidth: '82%',
+                    backgroundColor: isMe ? '#2563EB' : '#FFFFFF',
+                    padding: 12,
+                    borderRadius: 14,
+                    marginBottom: 10,
+                    borderWidth: isMe ? 0 : 1,
+                    borderColor: '#E2E8F0',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: '700',
+                      color: isMe ? '#BFDBFE' : '#2563EB',
+                      marginBottom: 3,
+                    }}
+                  >
+                    {msg.senderName}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 13.5,
+                      color: isMe ? '#FFFFFF' : '#0F172A',
+                      lineHeight: 19,
+                    }}
+                  >
+                    {msg.text}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: 10,
+                      color: isMe ? '#DBEAFE' : '#94A3B8',
+                      marginTop: 4,
+                      textAlign: 'right',
+                    }}
+                  >
+                    {msg.time}
+                  </Text>
+                </View>
+              );
+            })}
+          </ScrollView>
+
+          {/* Kolom Ketik Balasan di Bagian Bawah */}
+          <View
+            style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: '#FFFFFF',
+              borderTopWidth: 1,
+              borderTopColor: '#E2E8F0',
+              padding: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <TextInput
+              style={[styles.input, { flex: 1, marginBottom: 0, borderRadius: 20 }]}
+              placeholder={`Balas pesan ke ${activeThread.partnerName}...`}
+              value={replyText}
+              onChangeText={setReplyText}
+            />
+            <TouchableOpacity
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: '#2563EB',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              onPress={() => {
+                if (!replyText.trim()) return;
+                const newBubble: ChatBubble = {
+                  id: String(Date.now()),
+                  senderName: user.name,
+                  text: replyText.trim(),
+                  time: getCurrentTime(),
+                };
+                setChatThreads((prev) =>
+                  prev.map((t) =>
+                    t.id === activeThread.id
+                      ? { ...t, messages: [...t.messages, newBubble] }
+                      : t
+                  )
+                );
+                setReplyText('');
+              }}
+            >
+              <Ionicons name="send" size={18} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ================= SUB-LAYAR: DETAIL BARANG, HUBUNGI PELAPOR, POS SATPAM =================
+  if (subScreen && selectedItem) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
+          <View style={styles.topHeader}>
+            <TouchableOpacity
+              onPress={() =>
+                setSubScreen(subScreen === 'detail' ? null : 'detail')
+              }
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              <Text style={styles.heading}>
+                {subScreen === 'detail'
+                  ? 'Detail Barang'
+                  : subScreen === 'hubungi'
+                  ? 'Hubungi Pelapor / Penemu'
+                  : 'Serahkan ke Pos Satpam'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {flash && (
+            <View
+              style={[
+                styles.flashBar,
+                flash.type === 'error' ? styles.flashError : styles.flashSuccess,
+              ]}
+            >
+              <View
+                style={[
+                  styles.flashDot,
+                  { backgroundColor: flash.type === 'error' ? '#EF4444' : '#10B981' },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.flashText,
+                  { color: flash.type === 'error' ? '#991B1B' : '#065F46' },
+                ]}
+              >
+                {flash.text}
+              </Text>
+            </View>
+          )}
+
+          <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
+            {subScreen === 'detail' && (
+              <View style={styles.detailCard}>
+                <View style={styles.detailImageBox}>
+                  <Image
+                    source={{ uri: selectedItem.image }}
+                    style={styles.thumb}
+                    resizeMode="contain"
+                  />
+                </View>
+
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={styles.categoryBadge}>{selectedItem.category}</Text>
+                  {renderStatusBadge(selectedItem.status)}
+                </View>
+
+                <Text style={styles.detailTitle}>{selectedItem.title}</Text>
+                <Text style={[styles.cardBody, { marginBottom: 14 }]}>
+                  {selectedItem.description}
+                </Text>
+
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Lokasi Terakhir</Text>
+                  <Text style={styles.detailValue}>{selectedItem.location}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Tanggal Laporan</Text>
+                  <Text style={styles.detailValue}>{selectedItem.date}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Pelapor / Penemu</Text>
+                  <Text style={styles.detailValue}>{selectedItem.reporterName}</Text>
+                </View>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>Nomor WhatsApp</Text>
+                  <Text style={styles.detailValue}>{selectedItem.reporterPhone}</Text>
+                </View>
+
+                <View style={{ gap: 10, marginTop: 18 }}>
+                  <TouchableOpacity
+                    style={styles.btnBlue}
+                    onPress={() => setSubScreen('hubungi')}
+                  >
+                    <Text style={styles.btnText}>Hubungi Pelapor / Penemu</Text>
+                  </TouchableOpacity>
+
+                  {selectedItem.status !== 'Di Pos Satpam' && (
+                    <TouchableOpacity
+                      style={styles.btnGreen}
+                      onPress={() => setSubScreen('satpam')}
+                    >
+                      <Text style={styles.btnText}>Serahkan ke Pos Satpam</Text>
+                    </TouchableOpacity>
+                  )}
+
+                  <TouchableOpacity
+                    style={styles.btnOutline}
+                    onPress={() => startEdit(selectedItem)}
+                  >
+                    <Text style={styles.btnOutlineText}>Edit Laporan Ini</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
+            {subScreen === 'hubungi' && (
+              <View style={styles.detailCard}>
+                <Text style={styles.formTitle}>Chat dengan {selectedItem.reporterName}</Text>
+                <Text style={[styles.cardMeta, { marginTop: 4, marginBottom: 14 }]}>
+                  Nomor WhatsApp: {selectedItem.reporterPhone}
+                </Text>
+                <Text style={styles.label}>Pesan Konfirmasi Kepemilikan / Penemuan</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="Halo, saya melihat laporan barang ini di Find It. Ciri-ciri barang..."
+                  value={contactMessage}
+                  onChangeText={setContactMessage}
+                  multiline
+                />
+
+                {/* Langsung kirim & buka ruang chat 2 arah */}
+                <TouchableOpacity
+                  style={[styles.btnBlue, { marginBottom: 10 }]}
+                  onPress={() => {
+                    if (!contactMessage.trim()) {
+                      showFlash('Tulis pesan terlebih dahulu sebelum mengirim.', 'error');
+                      return;
+                    }
+                    const threadId = upsertChatMessage(
+                      selectedItem,
+                      user.name,
+                      contactMessage.trim()
+                    );
+                    setContactMessage('');
+                    setActiveThreadId(threadId);
+                    setSubScreen('chat_room');
+                  }}
+                >
+                  <Text style={styles.btnText}>Kirim & Buka Ruang Chat</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.btnGreen}
+                  onPress={() => {
+                    const textToSend =
+                      contactMessage.trim() ||
+                      `Halo ${selectedItem.reporterName}, saya menghubungi terkait laporan "${selectedItem.title}" di aplikasi Find It.`;
+                    openWhatsApp(selectedItem.reporterPhone, textToSend);
+                  }}
+                >
+                  <Text style={styles.btnText}>Lanjut Chat via WhatsApp</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {subScreen === 'satpam' && (
+              <View style={styles.detailCard}>
+                <Text style={styles.formTitle}>Berita Acara Serah Terima Pos Satpam</Text>
+                <Text style={[styles.cardMeta, { marginTop: 4, marginBottom: 14 }]}>
+                  Barang akan diamankan di pos keamanan kampus dan status laporan otomatis diperbarui.
+                </Text>
+                <Text style={styles.label}>Pos & Petugas Penerima</Text>
+                <TextInput
+                  style={styles.input}
+                  value={officerName}
+                  onChangeText={setOfficerName}
+                />
+                <Text style={styles.label}>Catatan Kondisi Barang</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  placeholder="Contoh: Ditemukan di meja baca lantai 2 dalam keadaan utuh..."
+                  value={handoverNote}
+                  onChangeText={setHandoverNote}
+                  multiline
+                />
+                <TouchableOpacity
+                  style={[styles.btnGreen, submitting && styles.btnDisabled]}
+                  disabled={submitting}
+                  onPress={handleHandoverToSecurity}
+                >
+                  <Text style={styles.btnText}>
+                    {submitting ? 'Memproses...' : 'Konfirmasi Penyerahan'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ================= LAYAR UTAMA DENGAN BOTTOM NAVIGATION =================
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header Beranda Mewah vs Header Tab Lain */}
+        {activeTab === 'beranda' ? (
+          <View style={styles.topHeader}>
+            <View>
+              <Text style={styles.subheading}>Selamat datang kembali 👋</Text>
+              <Text style={styles.heading}>{user.name}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                style={styles.iconCircleBtn}
+                onPress={() => setActiveTab('cari')}
+              >
+                <Ionicons name="search" size={19} color="#0F172A" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.iconCircleBtn}
+                onPress={() => setActiveTab('profil')}
+              >
+                <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+                {chatThreads.length > 0 && <View style={styles.notifDot} />}
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.topHeader}>
+            <View>
+              <Text style={styles.heading}>
+                {activeTab === 'cari'
+                  ? 'Pencarian Barang'
+                  : activeTab === 'laporan'
+                  ? 'Laporan Saya'
+                  : 'Profil & Kotak Masuk'}
+              </Text>
+              <Text style={styles.subheading}>
+                {activeTab === 'cari'
+                  ? `${searchFilteredItems.length} hasil ditemukan`
+                  : activeTab === 'laporan'
+                  ? `${myItems.length} laporan aktif milik Anda`
+                  : `${chatThreads.length} percakapan aktif`}
+              </Text>
+            </View>
+            <TouchableOpacity onPress={() => fetchItems()}>
+              <Ionicons name="refresh" size={20} color="#2563EB" />
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Flash Message Minimalis */}
+        {flash && (
+          <View
+            style={[
+              styles.flashBar,
+              flash.type === 'error' ? styles.flashError : styles.flashSuccess,
+            ]}
+          >
+            <View
+              style={[
+                styles.flashDot,
+                { backgroundColor: flash.type === 'error' ? '#EF4444' : '#10B981' },
+              ]}
+            />
+            <Text
+              style={[
+                styles.flashText,
+                { color: flash.type === 'error' ? '#991B1B' : '#065F46' },
+              ]}
+            >
+              {flash.text}
+            </Text>
+            <TouchableOpacity onPress={() => setFlash(null)}>
+              <Text
+                style={[
+                  styles.flashClose,
+                  { color: flash.type === 'error' ? '#DC2626' : '#059669' },
+                ]}
+              >
+                X
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* ================= TAB 1: BERANDA MEWAH ================= */}
+        {activeTab === 'beranda' && (
+          loading ? (
+            <View style={styles.loaderBox}>
+              <ActivityIndicator size="large" color="#0F172A" />
+              <Text style={styles.loaderText}>Memuat dashboard Find It...</Text>
+            </View>
+          ) : error ? (
+            <View style={[styles.emptyBox, { marginHorizontal: 16, marginTop: 20 }]}>
+              <Text style={[styles.emptyTitle, { color: '#DC2626' }]}>{error}</Text>
+              <TouchableOpacity
+                style={[styles.btnPrimary, { marginTop: 12, paddingHorizontal: 20 }]}
+                onPress={() => fetchItems()}
+              >
+                <Text style={styles.btnText}>Coba Lagi</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <FlatList
+              data={homeFilteredItems}
+              keyExtractor={(item) => String(item.id)}
+              contentContainerStyle={styles.listContent}
+              ListHeaderComponent={
+                <View>
+                  <View style={styles.heroBanner}>
+                    <View style={styles.heroTopRow}>
+                      <View style={{ flex: 1 }}>
+                        <View style={styles.heroPill}>
+                          <Text style={styles.heroPillText}>FIND IT CAMPUS HUB</Text>
+                        </View>
+                        <Text style={styles.heroTitle}>
+                          Pantau & Temukan Barang Hilang di Sekitarmu
+                        </Text>
+                      </View>
+                      <Ionicons name="shield-checkmark" size={34} color="#60A5FA" />
+                    </View>
+
+                    <View style={styles.heroStatsGrid}>
+                      <View style={styles.heroStatItem}>
+                        <Text style={[styles.heroStatNum, { color: '#FCA5A5' }]}>
+                          {countHilang}
+                        </Text>
+                        <Text style={styles.heroStatLabel}>Dicari / Hilang</Text>
+                      </View>
+                      <View style={styles.heroStatDivider} />
+                      <View style={styles.heroStatItem}>
+                        <Text style={[styles.heroStatNum, { color: '#6EE7B7' }]}>
+                          {countDitemukan}
+                        </Text>
+                        <Text style={styles.heroStatLabel}>Ditemukan</Text>
+                      </View>
+                      <View style={styles.heroStatDivider} />
+                      <View style={styles.heroStatItem}>
+                        <Text style={[styles.heroStatNum, { color: '#93C5FD' }]}>
+                          {countSatpam}
+                        </Text>
+                        <Text style={styles.heroStatLabel}>Di Pos Satpam</Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.heroActionRow}>
+                      <TouchableOpacity
+                        style={styles.heroBtnPrimary}
+                        onPress={() => {
+                          resetForm();
+                          setStatus('Hilang');
+                          setActiveTab('laporan');
+                        }}
+                      >
+                        <Ionicons name="add-circle-outline" size={17} color="#FFFFFF" />
+                        <Text style={styles.heroBtnText}>Buat Laporan</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.heroBtnSecondary}
+                        onPress={() => {
+                          setStatusFilter('Di Pos Satpam');
+                          setActiveTab('cari');
+                        }}
+                      >
+                        <Ionicons name="location-outline" size={17} color="#FFFFFF" />
+                        <Text style={styles.heroBtnText}>Cek Pos Satpam</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  <View style={styles.quickGrid}>
+                    <TouchableOpacity
+                      style={styles.quickCard}
+                      onPress={() => {
+                        resetForm();
+                        setStatus('Hilang');
+                        setActiveTab('laporan');
+                      }}
+                    >
+                      <View style={[styles.quickIconBox, { backgroundColor: '#FEF2F2' }]}>
+                        <Ionicons name="alert-circle" size={21} color="#DC2626" />
+                      </View>
+                      <Text style={styles.quickLabel}>Lapor Hilang</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.quickCard}
+                      onPress={() => {
+                        resetForm();
+                        setStatus('Ditemukan');
+                        setActiveTab('laporan');
+                      }}
+                    >
+                      <View style={[styles.quickIconBox, { backgroundColor: '#ECFDF5' }]}>
+                        <Ionicons name="checkmark-circle" size={21} color="#059669" />
+                      </View>
+                      <Text style={styles.quickLabel}>Lapor Temuan</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.quickCard}
+                      onPress={() => {
+                        setStatusFilter('Di Pos Satpam');
+                        setActiveTab('cari');
+                      }}
+                    >
+                      <View style={[styles.quickIconBox, { backgroundColor: '#EFF6FF' }]}>
+                        <Ionicons name="shield" size={20} color="#2563EB" />
+                      </View>
+                      <Text style={styles.quickLabel}>Pos Satpam</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.quickCard}
+                      onPress={() => setActiveTab('profil')}
+                    >
+                      <View style={[styles.quickIconBox, { backgroundColor: '#F5F3FF' }]}>
+                        <Ionicons name="chatbubbles" size={20} color="#7C3AED" />
+                      </View>
+                      <Text style={styles.quickLabel}>Kotak Masuk</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.sectionTitle}>Sorotan Laporan Mendesak</Text>
+                    <TouchableOpacity onPress={() => setActiveTab('cari')}>
+                      <Text style={styles.sectionLink}>Lihat Semua</Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginBottom: 18 }}
+                  >
+                    {items.slice(0, 4).map((feat) => (
+                      <TouchableOpacity
+                        key={feat.id}
+                        style={styles.featuredCard}
+                        onPress={() => {
+                          setSelectedItem(feat);
+                          setSubScreen('detail');
+                        }}
+                      >
+                        <View style={styles.featuredImgBox}>
+                          <Image
+                            source={{ uri: feat.image }}
+                            style={styles.thumb}
+                            resizeMode="cover"
+                          />
+                        </View>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                          {renderStatusBadge(feat.status)}
+                          <Text style={{ fontSize: 10.5, color: '#64748B' }}>{feat.date}</Text>
+                        </View>
+                        <Text style={styles.featuredTitle} numberOfLines={1}>
+                          {feat.title}
+                        </Text>
+                        <Text style={styles.cardMeta} numberOfLines={1}>
+                          📍 {feat.location}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+
+                  <View style={styles.sectionHeaderRow}>
+                    <Text style={styles.sectionTitle}>Laporan Terbaru</Text>
+                    <Text style={styles.cardMeta}>{homeFilteredItems.length} item</Text>
+                  </View>
+
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    style={{ marginBottom: 12 }}
+                  >
+                    {homeCategories.map((cat) => (
+                      <TouchableOpacity
+                        key={cat}
+                        style={[
+                          styles.filterChip,
+                          { marginRight: 8 },
+                          homeCategory === cat && styles.filterChipActive,
+                        ]}
+                        onPress={() => setHomeCategory(cat)}
+                      >
+                        <Text
+                          style={[
+                            styles.filterChipText,
+                            { textTransform: 'capitalize' },
+                            homeCategory === cat && styles.filterChipTextActive,
+                          ]}
+                        >
+                          {cat}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              }
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.card}
+                  onPress={() => {
+                    setSelectedItem(item);
+                    setSubScreen('detail');
+                  }}
+                >
+                  <View style={styles.thumbBox}>
+                    <Image
+                      source={{ uri: item.image }}
+                      style={styles.thumb}
+                      resizeMode="cover"
+                    />
+                  </View>
+                  <View style={styles.info}>
+                    <View>
+                      <View style={styles.cardTopRow}>
+                        <Text style={styles.categoryBadge}>{item.category}</Text>
+                        {renderStatusBadge(item.status)}
+                      </View>
+                      <Text style={styles.cardTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.cardMeta}>
+                        📍 {item.location} • {item.date}
+                      </Text>
+                      <Text style={styles.cardBody} numberOfLines={2}>
+                        {item.description}
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          )
+        )}
+
+        {/* ================= TAB 2: PENCARIAN BARANG ================= */}
+        {activeTab === 'cari' && (
+          <View style={{ flex: 1 }}>
+            <View style={styles.searchBox}>
+              <View style={styles.searchInputWrapper}>
+                <Ionicons name="search" size={18} color="#64748B" />
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder="Ketik nama barang, lokasi, atau kategori..."
+                  placeholderTextColor="#94A3B8"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                />
+                {searchQuery.length > 0 && (
+                  <TouchableOpacity onPress={() => setSearchQuery('')}>
+                    <Ionicons name="close-circle" size={18} color="#94A3B8" />
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+
+            <View style={styles.filterRow}>
+              {(['Semua', 'Hilang', 'Ditemukan', 'Di Pos Satpam'] as const).map((st) => (
+                <TouchableOpacity
+                  key={st}
+                  style={[
+                    styles.filterChip,
+                    statusFilter === st && styles.filterChipActive,
+                  ]}
+                  onPress={() => setStatusFilter(st)}
+                >
+                  <Text
+                    style={[
+                      styles.filterChipText,
+                      statusFilter === st && styles.filterChipTextActive,
+                    ]}
+                  >
+                    {st}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <FlatList
+              data={searchFilteredItems}
+              keyExtractor={(item) => String(item.id)}
+              contentContainerStyle={styles.listContent}
+              ListEmptyComponent={
+                <View style={styles.emptyBox}>
+                  <Text style={styles.emptyTitle}>Barang tidak ditemukan</Text>
+                  <Text style={styles.emptySub}>
+                    Coba kata kunci lain atau ubah filter status di atas.
+                  </Text>
+                </View>
+              }
+              renderItem={({ item }) => (
+                <TouchableOpacity
+                  style={styles.card}
+                  onPress={() => {
+                    setSelectedItem(item);
+                    setSubScreen('detail');
+                  }}
+                >
+                  <View style={styles.thumbBox}>
+                    <Image
+                      source={{ uri: item.image }}
+                      style={styles.thumb}
+                      resizeMode="cover"
+                    />
+                  </View>
+                  <View style={styles.info}>
+                    <View>
+                      <View style={styles.cardTopRow}>
+                        <Text style={styles.categoryBadge}>{item.category}</Text>
+                        {renderStatusBadge(item.status)}
+                      </View>
+                      <Text style={styles.cardTitle} numberOfLines={1}>
+                        {item.title}
+                      </Text>
+                      <Text style={styles.cardMeta}>
+                        📍 {item.location} • {item.date}
+                      </Text>
+                      <Text style={styles.cardBody} numberOfLines={2}>
+                        {item.description}
+                      </Text>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        )}
+
+        {/* ================= TAB 3: LAPORAN SAYA (CRUD POST, PUT, DELETE + EDIT NO WA) ================= */}
+        {activeTab === 'laporan' && (
+          <FlatList
+            data={myItems}
+            keyExtractor={(item) => String(item.id)}
+            contentContainerStyle={styles.listContent}
+            ListHeaderComponent={
+              <View style={styles.formCard}>
+                <View style={styles.formTitleRow}>
+                  <Text style={styles.formTitle}>
+                    {editingId !== null
+                      ? `Edit Laporan #${editingId}`
+                      : 'Buat Laporan Baru'}
+                  </Text>
+                  {editingId !== null && (
+                    <View style={styles.statusSatpam}>
+                      <Text style={styles.statusTextSatpam}>Mode Edit</Text>
+                    </View>
+                  )}
+                </View>
+
+                <TouchableOpacity style={styles.imagePickerBox} onPress={pickImage}>
+                  {imageUri ? (
+                    <>
+                      <Image
+                        source={{ uri: imageUri }}
+                        style={styles.imagePreview}
+                        resizeMode="cover"
+                      />
+                      <Text style={styles.imagePickerText}>Ketuk untuk ganti foto</Text>
+                    </>
+                  ) : (
+                    <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+                      <Ionicons name="camera-outline" size={28} color="#2563EB" />
+                      <Text style={[styles.imagePickerText, { marginTop: 4 }]}>
+                        + Pilih Foto Barang dari Galeri
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nama barang (misal: Dompet Kulit Hitam)..."
+                  value={title}
+                  onChangeText={setTitle}
+                />
+
+                <View style={styles.inputRow}>
+                  <TextInput
+                    style={[styles.input, styles.halfInput]}
+                    placeholder="Kategori..."
+                    value={category}
+                    onChangeText={setCategory}
+                  />
+                  <TextInput
+                    style={[styles.input, styles.halfInput]}
+                    placeholder="Lokasi..."
+                    value={location}
+                    onChangeText={setLocation}
+                  />
+                </View>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Nomor WhatsApp aktif (misal: 0812-3456-7890)..."
+                  value={reporterPhone}
+                  onChangeText={setReporterPhone}
+                  keyboardType="phone-pad"
+                />
+
+                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                  {(['Hilang', 'Ditemukan', 'Di Pos Satpam'] as ItemStatus[]).map((st) => (
+                    <TouchableOpacity
+                      key={st}
+                      style={[
+                        styles.filterChip,
+                        status === st && styles.filterChipActive,
+                      ]}
+                      onPress={() => setStatus(st)}
+                    >
+                      <Text
+                        style={[
+                          styles.filterChipText,
+                          status === st && styles.filterChipTextActive,
+                        ]}
+                      >
+                        {st}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ciri-ciri khusus & kronologi..."
+                  value={description}
+                  onChangeText={setDescription}
+                />
+
+                <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <TouchableOpacity
+                    style={[
+                      editingId !== null ? styles.btnBlue : styles.btnPrimary,
+                      { flex: 1 },
+                      submitting && styles.btnDisabled,
+                    ]}
+                    disabled={submitting}
+                    onPress={handleSaveReport}
+                  >
+                    <Text style={styles.btnText}>
+                      {submitting
+                        ? 'Menyimpan...'
+                        : editingId !== null
+                        ? 'Simpan Perubahan'
+                        : 'Kirim Laporan'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  {editingId !== null && (
+                    <TouchableOpacity
+                      style={[styles.btnOutline, { paddingHorizontal: 16 }]}
+                      onPress={resetForm}
+                    >
+                      <Text style={styles.btnOutlineText}>Batal</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyBox}>
+                <Text style={styles.emptyTitle}>Belum ada laporan Anda</Text>
+                <Text style={styles.emptySub}>
+                  Gunakan formulir di atas untuk melaporkan barang hilang atau temuan.
+                </Text>
+              </View>
+            }
+            renderItem={({ item }) => (
+              <View style={styles.card}>
+                <View style={styles.thumbBox}>
+                  <Image
+                    source={{ uri: item.image }}
+                    style={styles.thumb}
+                    resizeMode="cover"
+                  />
+                </View>
+                <View style={styles.info}>
+                  <View>
+                    <View style={styles.cardTopRow}>
+                      <Text style={styles.categoryBadge}>{item.location}</Text>
+                      {renderStatusBadge(item.status)}
+                    </View>
+                    <Text style={styles.cardTitle} numberOfLines={1}>
+                      {item.title}
+                    </Text>
+                    <Text style={styles.cardMeta}>📱 WA: {item.reporterPhone}</Text>
+                    <Text style={styles.cardBody} numberOfLines={2}>
+                      {item.description}
+                    </Text>
+                  </View>
+
+                  <View style={styles.actions}>
+                    <TouchableOpacity
+                      style={styles.btnEdit}
+                      onPress={() => startEdit(item)}
+                    >
+                      <Text style={styles.editText}>Edit</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={styles.btnDelete}
+                      onPress={() =>
+                        Alert.alert(
+                          'Hapus Laporan',
+                          `Yakin ingin menghapus "${item.title}"?`,
+                          [
+                            { text: 'Batal', style: 'cancel' },
+                            {
+                              text: 'Hapus',
+                              style: 'destructive',
+                              onPress: () => handleDelete(item.id),
+                            },
+                          ]
+                        )
+                      }
+                    >
+                      <Text style={styles.delText}>Hapus</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </View>
+            )}
+          />
+        )}
+
+        {/* ================= TAB 4: PROFIL & KOTAK MASUK (KLIK UNTUK CHAT 2 ARAH) ================= */}
+        {activeTab === 'profil' && (
+          <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+            <View style={styles.detailCard}>
+              <View style={{ alignItems: 'center', marginBottom: 16 }}>
+                <View
+                  style={{
+                    width: 68,
+                    height: 68,
+                    borderRadius: 34,
+                    backgroundColor: '#EFF6FF',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    marginBottom: 10,
+                  }}
+                >
+                  <Ionicons name="person" size={32} color="#2563EB" />
+                </View>
+                <Text style={styles.authTitle}>{user.name}</Text>
+                <Text style={styles.cardMeta}>NIM: {user.nim}</Text>
+              </View>
+
+              {isEditingProfile ? (
+                <View style={{ marginBottom: 8 }}>
+                  <Text style={styles.label}>Nama Lengkap</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={editProfileName}
+                    onChangeText={setEditProfileName}
+                    placeholder="Nama lengkap..."
+                  />
+                  <Text style={styles.label}>Nomor WhatsApp</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={editProfilePhone}
+                    onChangeText={setEditProfilePhone}
+                    placeholder="Nomor WhatsApp..."
+                    keyboardType="phone-pad"
+                  />
+                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                    <TouchableOpacity
+                      style={[styles.btnBlue, { flex: 1 }]}
+                      onPress={() => {
+                        if (!editProfileName.trim() || !editProfilePhone.trim()) {
+                          showFlash('Nama dan Nomor WA tidak boleh kosong.', 'error');
+                          return;
+                        }
+                        const newPhone = editProfilePhone.trim();
+                        const newName = editProfileName.trim();
+                        setUser((prev) => ({
+                          ...prev,
+                          name: newName,
+                          phone: newPhone,
+                        }));
+                        setRegisteredAccounts((prev) =>
+                          prev.map((acc) =>
+                            acc.email === user.email
+                              ? { ...acc, name: newName, phone: newPhone }
+                              : acc
+                          )
+                        );
+                        setReporterPhone(newPhone);
+                        setItems((prev) =>
+                          prev.map((item) =>
+                            item.isMine
+                              ? { ...item, reporterName: newName, reporterPhone: newPhone }
+                              : item
+                          )
+                        );
+                        setIsEditingProfile(false);
+                        showFlash('Profil & Nomor WhatsApp berhasil diperbarui!');
+                      }}
+                    >
+                      <Text style={styles.btnText}>Simpan Profil</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.btnOutline, { paddingHorizontal: 16 }]}
+                      onPress={() => {
+                        setEditProfileName(user.name);
+                        setEditProfilePhone(user.phone);
+                        setIsEditingProfile(false);
+                      }}
+                    >
+                      <Text style={styles.btnOutlineText}>Batal</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : (
+                <>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Email Kampus</Text>
+                    <Text style={styles.detailValue}>{user.email}</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Nomor WhatsApp</Text>
+                    <Text style={styles.detailValue}>{user.phone}</Text>
+                  </View>
+                  <View style={styles.detailRow}>
+                    <Text style={styles.detailLabel}>Total Laporan Saya</Text>
+                    <Text style={styles.detailValue}>{myItems.length} Laporan</Text>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[styles.btnOutline, { marginTop: 16 }]}
+                    onPress={() => {
+                      setEditProfileName(user.name);
+                      setEditProfilePhone(user.phone);
+                      setIsEditingProfile(true);
+                    }}
+                  >
+                    <Text style={styles.btnOutlineText}>Edit Nama & Nomor WhatsApp</Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  styles.btnDelete,
+                  { marginTop: 12, paddingVertical: 12, alignItems: 'center' },
+                ]}
+                onPress={() => {
+                  resetAuthInputs();
+                  setAuthScreen('main');
+                }}
+              >
+                <Text style={[styles.delText, { fontSize: 13.5 }]}>Keluar dari Akun</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Daftar Kotak Masuk — Ketuk kartu untuk masuk ke Ruang Chat 2 Arah */}
+            <View style={[styles.detailCard, { marginTop: 0 }]}>
+              <Text style={[styles.formTitle, { marginBottom: 4 }]}>
+                Kotak Masuk & Chat ({chatThreads.length})
+              </Text>
+              <Text style={[styles.cardMeta, { marginBottom: 12 }]}>
+                Ketuk percakapan di bawah untuk membalas pesan secara langsung.
+              </Text>
+
+              {chatThreads.map((thread) => {
+                const lastMsg = thread.messages[thread.messages.length - 1];
+                return (
+                  <TouchableOpacity
+                    key={thread.id}
+                    style={{
+                      backgroundColor: '#F8FAFC',
+                      padding: 13,
+                      borderRadius: 14,
+                      borderWidth: 1,
+                      borderColor: '#CBD5E1',
+                      marginBottom: 10,
+                    }}
+                    onPress={() => {
+                      setActiveThreadId(thread.id);
+                      setSubScreen('chat_room');
+                    }}
+                  >
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginBottom: 4,
+                      }}
+                    >
+                      <Text style={{ fontSize: 13.5, fontWeight: '800', color: '#0F172A' }}>
+                        {thread.partnerName}
+                      </Text>
+                      <Text style={{ fontSize: 11, color: '#64748B' }}>
+                        {lastMsg?.time}
+                      </Text>
+                    </View>
+
+                    <Text
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: '700',
+                        color: '#2563EB',
+                        marginBottom: 4,
+                      }}
+                      numberOfLines={1}
+                    >
+                      📦 {thread.itemTitle}
+                    </Text>
+
+                    <Text
+                      style={{ fontSize: 12.5, color: '#334155', marginBottom: 8 }}
+                      numberOfLines={2}
+                    >
+                      <Text style={{ fontWeight: '700' }}>{lastMsg?.senderName}: </Text>
+                      {lastMsg?.text}
+                    </Text>
+
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        paddingTop: 8,
+                        borderTopWidth: 1,
+                        borderTopColor: '#E2E8F0',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11.5, color: '#64748B' }}>
+                        {thread.messages.length} pesan dalam obrolan
+                      </Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                        <Ionicons name="chatbubble-ellipses" size={14} color="#2563EB" />
+                        <Text
+                          style={{ fontSize: 12, fontWeight: '700', color: '#2563EB' }}
+                        >
+                          Balas Chat
+                        </Text>
+                      </View>
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ScrollView>
+        )}
+
+        {/* ================= BOTTOM NAVIGATION ================= */}
+        <View style={styles.bottomNav}>
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => setActiveTab('beranda')}
+          >
+            <Ionicons
+              name={activeTab === 'beranda' ? 'home' : 'home-outline'}
+              size={22}
+              color={activeTab === 'beranda' ? '#2563EB' : '#64748B'}
+            />
+            <Text
+              style={[
+                styles.navText,
+                activeTab === 'beranda' && styles.navTextActive,
+              ]}
+            >
+              Beranda
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => setActiveTab('cari')}
+          >
+            <Ionicons
+              name={activeTab === 'cari' ? 'search' : 'search-outline'}
+              size={22}
+              color={activeTab === 'cari' ? '#2563EB' : '#64748B'}
+            />
+            <Text
+              style={[
+                styles.navText,
+                activeTab === 'cari' && styles.navTextActive,
+              ]}
+            >
+              Pencarian
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => setActiveTab('laporan')}
+          >
+            <Ionicons
+              name={activeTab === 'laporan' ? 'document-text' : 'document-text-outline'}
+              size={22}
+              color={activeTab === 'laporan' ? '#2563EB' : '#64748B'}
+            />
+            <Text
+              style={[
+                styles.navText,
+                activeTab === 'laporan' && styles.navTextActive,
+              ]}
+            >
+              Laporan Saya
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.navItem}
+            onPress={() => setActiveTab('profil')}
+          >
+            <Ionicons
+              name={activeTab === 'profil' ? 'person' : 'person-outline'}
+              size={22}
+              color={activeTab === 'profil' ? '#2563EB' : '#64748B'}
+            />
+            <Text
+              style={[
+                styles.navText,
+                activeTab === 'profil' && styles.navTextActive,
+              ]}
+            >
+              Profil
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
