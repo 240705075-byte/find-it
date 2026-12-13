@@ -50,7 +50,7 @@ interface ChatThread {
   messages: ChatBubble[];
 }
 
-type AuthScreen = 'splash' | 'main' | 'login' | 'register' | 'app';
+type AuthScreen = 'splash' | 'main' | 'login' | 'register' | 'forgot' | 'app';
 type AppTab = 'beranda' | 'cari' | 'laporan' | 'profil';
 type SubScreen = null | 'detail' | 'hubungi' | 'satpam' | 'chat_room';
 
@@ -64,7 +64,7 @@ const LOKASI_KAMPUS = [
 ];
 
 export default function App() {
-  // 1. State Navigasi & Autentikasi Supabase
+  // 1. State Navigasi & Autentikasi Supabase (Login, Daftar, Lupa Sandi)
   const [authScreen, setAuthScreen] = useState<AuthScreen>('splash');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [subScreen, setSubScreen] = useState<SubScreen>(null);
@@ -83,6 +83,7 @@ export default function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authPhone, setAuthPhone] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [authNewPassword, setAuthNewPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
 
   // State Edit Profil (Nama & Nomor WA)
@@ -105,7 +106,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'Semua' | ItemStatus>('Semua');
 
-  // 5. State Form Laporan Saya (POST & PUT + Upload Foto + Nomor WA)
+  // 5. State Form Laporan Saya
   const [title, setTitle] = useState<string>('');
   const [category, setCategory] = useState<string>('Barang Pribadi');
   const [location, setLocation] = useState<string>('Gedung FST');
@@ -153,7 +154,7 @@ export default function App() {
     setFlash({ text, type });
     flashTimer.current = setTimeout(() => {
       setFlash(null);
-    }, 3000);
+    }, 3500);
   };
 
   const resetForm = (): void => {
@@ -173,47 +174,18 @@ export default function App() {
     setAuthEmail('');
     setAuthPhone('');
     setAuthPassword('');
+    setAuthNewPassword('');
     setAuthError(null);
   };
 
-  const upsertChatMessage = (
-    item: LostFoundItem,
-    sender: string,
-    text: string
-  ): string => {
-    const existing = chatThreads.find(
-      (t) => t.itemId === item.id && t.partnerName === item.reporterName
-    );
-    const bubble: ChatBubble = {
-      id: String(Date.now()),
-      senderName: sender,
-      text,
-      time: getCurrentTime(),
-    };
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setAuthScreen('main');
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
-    if (existing) {
-      setChatThreads((prev) =>
-        prev.map((t) =>
-          t.id === existing.id ? { ...t, messages: [...t.messages, bubble] } : t
-        )
-      );
-      return existing.id;
-    }
-
-    const newThreadId = `thread-${Date.now()}`;
-    const newThread: ChatThread = {
-      id: newThreadId,
-      itemId: item.id,
-      itemTitle: item.title,
-      partnerName: item.reporterName,
-      partnerPhone: item.reporterPhone,
-      messages: [bubble],
-    };
-    setChatThreads((prev) => [newThread, ...prev]);
-    return newThreadId;
-  };
-
-  // ================= LOGIN DARI SUPABASE =================
+  // ================= LOGIN EMAIL / NIM DARI SUPABASE =================
   const handleLogin = async (): Promise<void> => {
     const identifier = authEmail.trim().toLowerCase();
     const pass = authPassword.trim();
@@ -327,6 +299,101 @@ export default function App() {
     }
   };
 
+  // ================= LUPA SANDI (VERIFIKASI EMAIL + NIM & RESET PASSWORD) =================
+  const handleResetPassword = async (): Promise<void> => {
+    const cleanEmail = authEmail.trim().toLowerCase();
+    const cleanNim = authNim.trim();
+    const newPass = authNewPassword.trim();
+
+    if (!cleanEmail || !cleanNim || !newPass) {
+      setAuthError('Email, NIM, dan kata sandi baru wajib diisi.');
+      return;
+    }
+
+    if (newPass.length < 6) {
+      setAuthError('Kata sandi baru minimal 6 karakter.');
+      return;
+    }
+
+    setAuthLoading(true);
+    setAuthError(null);
+
+    try {
+      const { data: matchedUser, error: findError } = await supabase
+        .from('users')
+        .select('id, email')
+        .eq('email', cleanEmail)
+        .eq('nim', cleanNim)
+        .maybeSingle();
+
+      if (findError) {
+        setAuthError('Gagal memverifikasi data: ' + findError.message);
+        return;
+      }
+
+      if (!matchedUser) {
+        setAuthError('Kombinasi Email dan NIM tidak cocok dengan akun terdaftar.');
+        return;
+      }
+
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ password: newPass })
+        .eq('id', matchedUser.id);
+
+      if (updateError) {
+        setAuthError('Gagal memperbarui kata sandi: ' + updateError.message);
+        return;
+      }
+
+      resetAuthInputs();
+      setAuthEmail(cleanEmail);
+      setAuthScreen('login');
+      showFlash('Kata sandi berhasil diperbarui! Silakan masuk dengan sandi baru.');
+    } catch (err) {
+      setAuthError('Terjadi kesalahan jaringan saat memperbarui sandi.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const upsertChatMessage = (
+    item: LostFoundItem,
+    sender: string,
+    text: string
+  ): string => {
+    const existing = chatThreads.find(
+      (t) => t.itemId === item.id && t.partnerName === item.reporterName
+    );
+    const bubble: ChatBubble = {
+      id: String(Date.now()),
+      senderName: sender,
+      text,
+      time: getCurrentTime(),
+    };
+
+    if (existing) {
+      setChatThreads((prev) =>
+        prev.map((t) =>
+          t.id === existing.id ? { ...t, messages: [...t.messages, bubble] } : t
+        )
+      );
+      return existing.id;
+    }
+
+    const newThreadId = `thread-${Date.now()}`;
+    const newThread: ChatThread = {
+      id: newThreadId,
+      itemId: item.id,
+      itemTitle: item.title,
+      partnerName: item.reporterName,
+      partnerPhone: item.reporterPhone,
+      messages: [bubble],
+    };
+    setChatThreads((prev) => [newThread, ...prev]);
+    return newThreadId;
+  };
+
   const pickImage = async (): Promise<void> => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permissionResult.granted) {
@@ -357,13 +424,6 @@ export default function App() {
       showFlash('WhatsApp tidak terpasang di perangkat ini.', 'error');
     }
   };
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setAuthScreen('main');
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
 
   // [GET] Ambil daftar barang dari FakeStoreAPI
   const fetchItems = async (signal?: AbortSignal): Promise<void> => {
@@ -600,6 +660,7 @@ export default function App() {
           <Text style={styles.authSubtitle}>
             Laporkan barang hilang, umumkan barang temuan, atau titipkan langsung ke Pos Satpam kampus secara transparan.
           </Text>
+
           <TouchableOpacity
             style={[styles.btnBlue, { marginBottom: 12 }]}
             onPress={() => {
@@ -609,6 +670,7 @@ export default function App() {
           >
             <Text style={styles.btnText}>Masuk ke Akun</Text>
           </TouchableOpacity>
+
           <TouchableOpacity
             style={styles.btnOutline}
             onPress={() => {
@@ -623,11 +685,11 @@ export default function App() {
     );
   }
 
-  // ================= LAYAR MASUK (LOGIN SUPABASE) =================
+  // ================= LAYAR MASUK (LOGIN + LUPA SANDI) =================
   if (authScreen === 'login') {
     return (
       <SafeAreaView style={styles.safeArea}>
-        <View style={[styles.container, styles.authContainer]}>
+        <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
           <Text style={styles.authTitle}>Masuk ke Find It</Text>
           <Text style={styles.authSubtitle}>
             Masukkan Email atau NIM beserta kata sandi akun yang sudah terdaftar.
@@ -676,7 +738,29 @@ export default function App() {
             }}
             autoCapitalize="none"
           />
-          <Text style={styles.label}>Kata Sandi</Text>
+
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text style={styles.label}>Kata Sandi</Text>
+            <TouchableOpacity
+              onPress={() => {
+                setAuthError(null);
+                setAuthPassword('');
+                setAuthNewPassword('');
+                setAuthScreen('forgot');
+              }}
+            >
+              <Text style={{ fontSize: 12, color: '#2563EB', fontWeight: '700' }}>
+                Lupa Kata Sandi?
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           <TextInput
             style={styles.input}
             placeholder="Masukkan kata sandi..."
@@ -694,7 +778,7 @@ export default function App() {
           </Text>
 
           <TouchableOpacity
-            style={[styles.btnBlue, { marginBottom: 14 }, authLoading && styles.btnDisabled]}
+            style={[styles.btnBlue, { marginBottom: 16 }, authLoading && styles.btnDisabled]}
             disabled={authLoading}
             onPress={handleLogin}
           >
@@ -702,6 +786,7 @@ export default function App() {
               {authLoading ? 'Memeriksa Akun...' : 'Masuk Sekarang'}
             </Text>
           </TouchableOpacity>
+
           <TouchableOpacity
             onPress={() => {
               resetAuthInputs();
@@ -712,7 +797,94 @@ export default function App() {
               Belum punya akun? Daftar di sini
             </Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // ================= LAYAR LUPA KATA SANDI =================
+  if (authScreen === 'forgot') {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
+          <Text style={styles.authTitle}>Atur Ulang Kata Sandi</Text>
+          <Text style={styles.authSubtitle}>
+            Verifikasi Email dan NIM akunmu yang terdaftar untuk membuat kata sandi baru.
+          </Text>
+
+          {authError && (
+            <View
+              style={[
+                styles.flashBar,
+                styles.flashError,
+                { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+              ]}
+            >
+              <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
+              <Text style={[styles.flashText, { color: '#991B1B' }]}>{authError}</Text>
+            </View>
+          )}
+
+          <Text style={styles.label}>Email Terdaftar</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="email@student.ar-raniry.ac.id"
+            value={authEmail}
+            onChangeText={(val) => {
+              setAuthEmail(val);
+              if (authError) setAuthError(null);
+            }}
+            autoCapitalize="none"
+          />
+
+          <Text style={styles.label}>NIM Terdaftar</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Contoh: 240705075"
+            value={authNim}
+            onChangeText={(val) => {
+              setAuthNim(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+
+          <Text style={styles.label}>Kata Sandi Baru</Text>
+          <TextInput
+            style={styles.input}
+            placeholder="Minimal 6 karakter baru..."
+            secureTextEntry
+            value={authNewPassword}
+            onChangeText={(val) => {
+              setAuthNewPassword(val);
+              if (authError) setAuthError(null);
+            }}
+          />
+
+          <TouchableOpacity
+            style={[
+              styles.btnPrimary,
+              { marginTop: 6, marginBottom: 14 },
+              authLoading && styles.btnDisabled,
+            ]}
+            disabled={authLoading}
+            onPress={handleResetPassword}
+          >
+            <Text style={styles.btnText}>
+              {authLoading ? 'Menyimpan Sandi...' : 'Simpan Kata Sandi Baru'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              setAuthError(null);
+              setAuthScreen('login');
+            }}
+          >
+            <Text style={{ textAlign: 'center', color: '#2563EB', fontWeight: '600' }}>
+              Kembali ke Halaman Masuk
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -1834,7 +2006,7 @@ export default function App() {
           />
         )}
 
-        {/* ================= TAB 4: PROFIL (UPDATE KE SUPABASE) & KOTAK MASUK ================= */}
+        {/* ================= TAB 4: PROFIL & KOTAK MASUK ================= */}
         {activeTab === 'profil' && (
           <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
             <View style={styles.detailCard}>
