@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { supabase } from './lib/supabase';
 import api from './services/api';
 import styles from './styles/appStyles';
 import { ItemStatus, LostFoundItem, NewLostFoundItem, UserProfile } from './types/item';
@@ -49,10 +50,6 @@ interface ChatThread {
   messages: ChatBubble[];
 }
 
-interface RegisteredAccount extends UserProfile {
-  password: string;
-}
-
 type AuthScreen = 'splash' | 'main' | 'login' | 'register' | 'app';
 type AppTab = 'beranda' | 'cari' | 'laporan' | 'profil';
 type SubScreen = null | 'detail' | 'hubungi' | 'satpam' | 'chat_room';
@@ -67,22 +64,12 @@ const LOKASI_KAMPUS = [
 ];
 
 export default function App() {
-  // 1. State Navigasi & Autentikasi Ketat
+  // 1. State Navigasi & Autentikasi Supabase
   const [authScreen, setAuthScreen] = useState<AuthScreen>('splash');
   const [activeTab, setActiveTab] = useState<AppTab>('beranda');
   const [subScreen, setSubScreen] = useState<SubScreen>(null);
   const [selectedItem, setSelectedItem] = useState<LostFoundItem | null>(null);
-
-  // Daftar Akun Terdaftar (Wajib cocok saat Login)
-  const [registeredAccounts, setRegisteredAccounts] = useState<RegisteredAccount[]>([
-    {
-      name: 'Muhammad Naufal',
-      nim: '240705075',
-      email: '240705075@student.ar-raniry.ac.id',
-      phone: '0812-3456-7890',
-      password: '123456',
-    },
-  ]);
+  const [authLoading, setAuthLoading] = useState<boolean>(false);
 
   const [user, setUser] = useState<UserProfile>({
     name: 'Muhammad Naufal',
@@ -189,7 +176,6 @@ export default function App() {
     setAuthError(null);
   };
 
-  // Fungsi menambahkan pesan ke thread chat (buat baru jika belum ada)
   const upsertChatMessage = (
     item: LostFoundItem,
     sender: string,
@@ -227,8 +213,8 @@ export default function App() {
     return newThreadId;
   };
 
-  // Validasi & Proses Login
-  const handleLogin = (): void => {
+  // ================= LOGIN DARI SUPABASE =================
+  const handleLogin = async (): Promise<void> => {
     const identifier = authEmail.trim().toLowerCase();
     const pass = authPassword.trim();
 
@@ -237,33 +223,48 @@ export default function App() {
       return;
     }
 
-    const matchedAccount = registeredAccounts.find(
-      (acc) =>
-        (acc.email.toLowerCase() === identifier || acc.nim.toLowerCase() === identifier) &&
-        acc.password === pass
-    );
+    setAuthLoading(true);
+    setAuthError(null);
 
-    if (!matchedAccount) {
-      setAuthError('Akun tidak ditemukan atau kata sandi salah. Silakan daftar terlebih dahulu.');
-      return;
+    try {
+      const { data: matchedAccount, error: dbError } = await supabase
+        .from('users')
+        .select('*')
+        .or(`email.eq.${identifier},nim.eq.${identifier}`)
+        .eq('password', pass)
+        .maybeSingle();
+
+      if (dbError) {
+        setAuthError('Gagal terhubung ke server: ' + dbError.message);
+        return;
+      }
+
+      if (!matchedAccount) {
+        setAuthError('Akun tidak ditemukan atau kata sandi salah. Silakan daftar terlebih dahulu.');
+        return;
+      }
+
+      setUser({
+        name: matchedAccount.name,
+        nim: matchedAccount.nim,
+        email: matchedAccount.email,
+        phone: matchedAccount.phone,
+      });
+      setReporterPhone(matchedAccount.phone);
+      setEditProfileName(matchedAccount.name);
+      setEditProfilePhone(matchedAccount.phone);
+      resetAuthInputs();
+      setAuthScreen('app');
+      showFlash(`Selamat datang kembali, ${matchedAccount.name}!`);
+    } catch (err) {
+      setAuthError('Terjadi kesalahan jaringan saat masuk.');
+    } finally {
+      setAuthLoading(false);
     }
-
-    setUser({
-      name: matchedAccount.name,
-      nim: matchedAccount.nim,
-      email: matchedAccount.email,
-      phone: matchedAccount.phone,
-    });
-    setReporterPhone(matchedAccount.phone);
-    setEditProfileName(matchedAccount.name);
-    setEditProfilePhone(matchedAccount.phone);
-    resetAuthInputs();
-    setAuthScreen('app');
-    showFlash(`Selamat datang kembali, ${matchedAccount.name}!`);
   };
 
-  // Validasi & Proses Daftar Akun Baru
-  const handleRegister = (): void => {
+  // ================= DAFTAR AKUN BARU KE SUPABASE =================
+  const handleRegister = async (): Promise<void> => {
     const cleanName = authName.trim();
     const cleanNim = authNim.trim();
     const cleanEmail = authEmail.trim().toLowerCase();
@@ -280,30 +281,50 @@ export default function App() {
       return;
     }
 
-    const alreadyExists = registeredAccounts.some(
-      (acc) =>
-        acc.email.toLowerCase() === cleanEmail ||
-        acc.nim.toLowerCase() === cleanNim.toLowerCase()
-    );
+    setAuthLoading(true);
+    setAuthError(null);
 
-    if (alreadyExists) {
-      setAuthError('Email atau NIM sudah terdaftar. Silakan langsung masuk.');
-      return;
+    try {
+      const { data: existing, error: checkError } = await supabase
+        .from('users')
+        .select('id')
+        .or(`email.eq.${cleanEmail},nim.eq.${cleanNim}`)
+        .maybeSingle();
+
+      if (checkError) {
+        setAuthError('Gagal memeriksa akun: ' + checkError.message);
+        return;
+      }
+
+      if (existing) {
+        setAuthError('Email atau NIM sudah terdaftar. Silakan langsung masuk.');
+        return;
+      }
+
+      const { error: insertError } = await supabase.from('users').insert([
+        {
+          name: cleanName,
+          nim: cleanNim,
+          email: cleanEmail,
+          phone: cleanPhone,
+          password: cleanPass,
+        },
+      ]);
+
+      if (insertError) {
+        setAuthError('Gagal mendaftarkan akun: ' + insertError.message);
+        return;
+      }
+
+      resetAuthInputs();
+      setAuthEmail(cleanEmail);
+      setAuthScreen('login');
+      showFlash('Pendaftaran tersimpan di cloud! Silakan masuk dengan akun baru.');
+    } catch (err) {
+      setAuthError('Terjadi kesalahan jaringan saat mendaftar.');
+    } finally {
+      setAuthLoading(false);
     }
-
-    const newAccount: RegisteredAccount = {
-      name: cleanName,
-      nim: cleanNim,
-      email: cleanEmail,
-      phone: cleanPhone,
-      password: cleanPass,
-    };
-
-    setRegisteredAccounts((prev) => [...prev, newAccount]);
-    resetAuthInputs();
-    setAuthEmail(cleanEmail);
-    setAuthScreen('login');
-    showFlash('Pendaftaran berhasil! Silakan masuk dengan akun yang baru dibuat.');
   };
 
   const pickImage = async (): Promise<void> => {
@@ -602,7 +623,7 @@ export default function App() {
     );
   }
 
-  // ================= LAYAR MASUK (LOGIN VALIDASI KETAT) =================
+  // ================= LAYAR MASUK (LOGIN SUPABASE) =================
   if (authScreen === 'login') {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -673,10 +694,13 @@ export default function App() {
           </Text>
 
           <TouchableOpacity
-            style={[styles.btnBlue, { marginBottom: 14 }]}
+            style={[styles.btnBlue, { marginBottom: 14 }, authLoading && styles.btnDisabled]}
+            disabled={authLoading}
             onPress={handleLogin}
           >
-            <Text style={styles.btnText}>Masuk Sekarang</Text>
+            <Text style={styles.btnText}>
+              {authLoading ? 'Memeriksa Akun...' : 'Masuk Sekarang'}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
@@ -693,14 +717,14 @@ export default function App() {
     );
   }
 
-  // ================= LAYAR DAFTAR (REGISTER) =================
+  // ================= LAYAR DAFTAR (REGISTER SUPABASE) =================
   if (authScreen === 'register') {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
           <Text style={styles.authTitle}>Daftar Akun Find It</Text>
           <Text style={styles.authSubtitle}>
-            Lengkapi seluruh data diri di bawah agar akun dapat digunakan untuk masuk.
+            Lengkapi seluruh data diri di bawah agar akun tersimpan di cloud dan bisa dipakai di perangkat mana saja.
           </Text>
 
           {authError && (
@@ -770,10 +794,17 @@ export default function App() {
             }}
           />
           <TouchableOpacity
-            style={[styles.btnPrimary, { marginTop: 8, marginBottom: 14 }]}
+            style={[
+              styles.btnPrimary,
+              { marginTop: 8, marginBottom: 14 },
+              authLoading && styles.btnDisabled,
+            ]}
+            disabled={authLoading}
             onPress={handleRegister}
           >
-            <Text style={styles.btnText}>Daftar Akun Sekarang</Text>
+            <Text style={styles.btnText}>
+              {authLoading ? 'Mendaftarkan...' : 'Daftar Akun Sekarang'}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => {
@@ -813,12 +844,11 @@ export default function App() {
   const myItems = items.filter((item) => item.isMine);
   const activeThread = chatThreads.find((t) => t.id === activeThreadId) || null;
 
-  // ================= SUB-LAYAR: RUANG CHAT 2 ARAH (DARI KOTAK MASUK / HUBUNGI) =================
+  // ================= SUB-LAYAR: RUANG CHAT 2 ARAH =================
   if (subScreen === 'chat_room' && activeThread) {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.container}>
-          {/* Header Ruang Chat */}
           <View style={styles.topHeader}>
             <TouchableOpacity
               onPress={() => setSubScreen(null)}
@@ -859,7 +889,6 @@ export default function App() {
             </TouchableOpacity>
           </View>
 
-          {/* Daftar Gelembung Chat */}
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 110 }}>
             <View
               style={{
@@ -927,7 +956,6 @@ export default function App() {
             })}
           </ScrollView>
 
-          {/* Kolom Ketik Balasan di Bagian Bawah */}
           <View
             style={{
               position: 'absolute',
@@ -1111,7 +1139,6 @@ export default function App() {
                   multiline
                 />
 
-                {/* Langsung kirim & buka ruang chat 2 arah */}
                 <TouchableOpacity
                   style={[styles.btnBlue, { marginBottom: 10 }]}
                   onPress={() => {
@@ -1187,7 +1214,6 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        {/* Header Beranda Mewah vs Header Tab Lain */}
         {activeTab === 'beranda' ? (
           <View style={styles.topHeader}>
             <View>
@@ -1234,7 +1260,6 @@ export default function App() {
           </View>
         )}
 
-        {/* Flash Message Minimalis */}
         {flash && (
           <View
             style={[
@@ -1614,7 +1639,7 @@ export default function App() {
           </View>
         )}
 
-        {/* ================= TAB 3: LAPORAN SAYA (CRUD POST, PUT, DELETE + EDIT NO WA) ================= */}
+        {/* ================= TAB 3: LAPORAN SAYA ================= */}
         {activeTab === 'laporan' && (
           <FlatList
             data={myItems}
@@ -1809,7 +1834,7 @@ export default function App() {
           />
         )}
 
-        {/* ================= TAB 4: PROFIL & KOTAK MASUK (KLIK UNTUK CHAT 2 ARAH) ================= */}
+        {/* ================= TAB 4: PROFIL (UPDATE KE SUPABASE) & KOTAK MASUK ================= */}
         {activeTab === 'profil' && (
           <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
             <View style={styles.detailCard}>
@@ -1851,25 +1876,29 @@ export default function App() {
                   <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
                     <TouchableOpacity
                       style={[styles.btnBlue, { flex: 1 }]}
-                      onPress={() => {
+                      onPress={async () => {
                         if (!editProfileName.trim() || !editProfilePhone.trim()) {
                           showFlash('Nama dan Nomor WA tidak boleh kosong.', 'error');
                           return;
                         }
                         const newPhone = editProfilePhone.trim();
                         const newName = editProfileName.trim();
+
+                        const { error: updateErr } = await supabase
+                          .from('users')
+                          .update({ name: newName, phone: newPhone })
+                          .eq('nim', user.nim);
+
+                        if (updateErr) {
+                          showFlash('Gagal update ke cloud: ' + updateErr.message, 'error');
+                          return;
+                        }
+
                         setUser((prev) => ({
                           ...prev,
                           name: newName,
                           phone: newPhone,
                         }));
-                        setRegisteredAccounts((prev) =>
-                          prev.map((acc) =>
-                            acc.email === user.email
-                              ? { ...acc, name: newName, phone: newPhone }
-                              : acc
-                          )
-                        );
                         setReporterPhone(newPhone);
                         setItems((prev) =>
                           prev.map((item) =>
@@ -1879,7 +1908,7 @@ export default function App() {
                           )
                         );
                         setIsEditingProfile(false);
-                        showFlash('Profil & Nomor WhatsApp berhasil diperbarui!');
+                        showFlash('Profil & Nomor WhatsApp diperbarui di cloud!');
                       }}
                     >
                       <Text style={styles.btnText}>Simpan Profil</Text>
@@ -1938,7 +1967,6 @@ export default function App() {
               </TouchableOpacity>
             </View>
 
-            {/* Daftar Kotak Masuk — Ketuk kartu untuk masuk ke Ruang Chat 2 Arah */}
             <View style={[styles.detailCard, { marginTop: 0 }]}>
               <Text style={[styles.formTitle, { marginBottom: 4 }]}>
                 Kotak Masuk & Chat ({chatThreads.length})
