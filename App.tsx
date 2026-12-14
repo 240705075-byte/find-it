@@ -68,24 +68,24 @@ const LOKASI_KAMPUS = [
   'Pos Satpam Gerbang',
 ];
 
-// ================= EFEK LIQUID GLASS (BLUE SAPPHIRE & FROSTED ICE) =================
+// ================= EFEK LIQUID GLASS (ROUNDED PILL & SPECULAR SHINE) =================
 const liquidGlassPanel: any = Platform.select({
   web: {
     background:
-      'linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(235, 244, 255, 0.62) 100%)',
-    backgroundColor: 'rgba(245, 250, 255, 0.74)',
+      'linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(235, 244, 255, 0.64) 100%)',
+    backgroundColor: 'rgba(245, 250, 255, 0.76)',
     backdropFilter: 'blur(24px) saturate(195%)',
     WebkitBackdropFilter: 'blur(24px) saturate(195%)',
     borderWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.95)',
-    borderLeftColor: 'rgba(255, 255, 255, 0.75)',
+    borderLeftColor: 'rgba(255, 255, 255, 0.78)',
     borderRightColor: 'rgba(147, 197, 253, 0.35)',
     borderBottomColor: 'rgba(147, 197, 253, 0.30)',
     boxShadow:
-      '0 10px 28px rgba(15, 23, 42, 0.08), inset 0 1.5px 2px rgba(255, 255, 255, 0.9)',
+      '0 10px 28px rgba(15, 23, 42, 0.08), inset 0 1.5px 2px rgba(255, 255, 255, 0.92)',
   },
   default: {
-    backgroundColor: 'rgba(248, 251, 255, 0.92)',
+    backgroundColor: 'rgba(248, 251, 255, 0.94)',
     borderWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.95)',
     borderBottomColor: 'rgba(191, 219, 254, 0.5)',
@@ -95,67 +95,103 @@ const liquidGlassPanel: any = Platform.select({
 
 const liquidGlassBlueBtn: any = Platform.select({
   web: {
+    borderRadius: 999,
+    minHeight: 48,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
     background:
-      'linear-gradient(155deg, rgba(37, 99, 235, 0.88) 0%, rgba(29, 78, 216, 0.78) 100%)',
-    backgroundColor: 'rgba(37, 99, 235, 0.86)',
-    backdropFilter: 'blur(18px) saturate(210%)',
-    WebkitBackdropFilter: 'blur(18px) saturate(210%)',
+      'linear-gradient(155deg, rgba(59, 130, 246, 0.90) 0%, rgba(29, 78, 216, 0.80) 100%)',
+    backgroundColor: 'rgba(37, 99, 235, 0.88)',
+    backdropFilter: 'blur(20px) saturate(220%)',
+    WebkitBackdropFilter: 'blur(20px) saturate(220%)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.72)',
-    borderLeftColor: 'rgba(219, 234, 254, 0.55)',
-    borderRightColor: 'rgba(96, 165, 250, 0.35)',
-    borderBottomColor: 'rgba(30, 64, 175, 0.35)',
+    borderTopColor: 'rgba(255, 255, 255, 0.82)',
+    borderLeftColor: 'rgba(219, 234, 254, 0.62)',
+    borderRightColor: 'rgba(96, 165, 250, 0.38)',
+    borderBottomColor: 'rgba(30, 64, 175, 0.38)',
     boxShadow:
-      '0 8px 20px rgba(37, 99, 235, 0.32), inset 0 1.5px 2px rgba(255, 255, 255, 0.55)',
+      '0 8px 22px rgba(37, 99, 235, 0.34), inset 0 1.5px 2.5px rgba(255, 255, 255, 0.65)',
   },
   default: {
-    backgroundColor: 'rgba(37, 99, 235, 0.92)',
+    borderRadius: 999,
+    minHeight: 48,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(37, 99, 235, 0.94)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.65)',
+    borderTopColor: 'rgba(255, 255, 255, 0.72)',
     borderBottomColor: 'rgba(30, 64, 175, 0.4)',
-    elevation: 3,
+    elevation: 4,
   },
 });
 
 const liquidGlassGreenBtn: any = Platform.select({
   web: {
+    borderRadius: 999,
+    minHeight: 48,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
     background:
-      'linear-gradient(155deg, rgba(5, 150, 105, 0.88) 0%, rgba(4, 120, 87, 0.78) 100%)',
-    backgroundColor: 'rgba(5, 150, 105, 0.86)',
-    backdropFilter: 'blur(18px) saturate(210%)',
-    WebkitBackdropFilter: 'blur(18px) saturate(210%)',
+      'linear-gradient(155deg, rgba(16, 185, 129, 0.90) 0%, rgba(4, 120, 87, 0.80) 100%)',
+    backgroundColor: 'rgba(5, 150, 105, 0.88)',
+    backdropFilter: 'blur(20px) saturate(220%)',
+    WebkitBackdropFilter: 'blur(20px) saturate(220%)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.72)',
-    borderLeftColor: 'rgba(209, 250, 229, 0.55)',
-    borderBottomColor: 'rgba(6, 95, 70, 0.35)',
+    borderTopColor: 'rgba(255, 255, 255, 0.82)',
+    borderLeftColor: 'rgba(209, 250, 229, 0.62)',
+    borderBottomColor: 'rgba(6, 95, 70, 0.38)',
     boxShadow:
-      '0 8px 20px rgba(5, 150, 105, 0.28), inset 0 1.5px 2px rgba(255, 255, 255, 0.5)',
+      '0 8px 22px rgba(5, 150, 105, 0.30), inset 0 1.5px 2.5px rgba(255, 255, 255, 0.60)',
   },
   default: {
-    backgroundColor: 'rgba(5, 150, 105, 0.92)',
+    borderRadius: 999,
+    minHeight: 48,
+    paddingVertical: 13,
+    paddingHorizontal: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(5, 150, 105, 0.94)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.6)',
-    elevation: 3,
+    borderTopColor: 'rgba(255, 255, 255, 0.72)',
+    elevation: 4,
   },
 });
 
 const liquidGlassOutlineBtn: any = Platform.select({
   web: {
+    borderRadius: 999,
+    minHeight: 46,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
     background:
-      'linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(239, 246, 255, 0.65) 100%)',
-    backgroundColor: 'rgba(255, 255, 255, 0.76)',
-    backdropFilter: 'blur(16px) saturate(190%)',
-    WebkitBackdropFilter: 'blur(16px) saturate(190%)',
+      'linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(239, 246, 255, 0.68) 100%)',
+    backgroundColor: 'rgba(255, 255, 255, 0.80)',
+    backdropFilter: 'blur(18px) saturate(200%)',
+    WebkitBackdropFilter: 'blur(18px) saturate(200%)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.95)',
-    borderLeftColor: 'rgba(219, 234, 254, 0.7)',
-    borderRightColor: 'rgba(147, 197, 253, 0.45)',
-    borderBottomColor: 'rgba(147, 197, 253, 0.45)',
+    borderTopColor: 'rgba(255, 255, 255, 0.98)',
+    borderLeftColor: 'rgba(219, 234, 254, 0.78)',
+    borderRightColor: 'rgba(147, 197, 253, 0.50)',
+    borderBottomColor: 'rgba(147, 197, 253, 0.50)',
     boxShadow:
-      '0 4px 14px rgba(15, 23, 42, 0.06), inset 0 1px 1.5px rgba(255, 255, 255, 0.95)',
+      '0 6px 16px rgba(15, 23, 42, 0.07), inset 0 1.5px 2px rgba(255, 255, 255, 0.96)',
   },
   default: {
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    borderRadius: 999,
+    minHeight: 46,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
     borderWidth: 1,
     borderColor: '#BFDBFE',
     elevation: 2,
@@ -164,42 +200,76 @@ const liquidGlassOutlineBtn: any = Platform.select({
 
 const liquidGlassDangerBtn: any = Platform.select({
   web: {
+    borderRadius: 999,
+    minHeight: 46,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
     background:
-      'linear-gradient(155deg, rgba(254, 226, 226, 0.85) 0%, rgba(254, 202, 202, 0.72) 100%)',
-    backgroundColor: 'rgba(254, 226, 226, 0.82)',
-    backdropFilter: 'blur(16px) saturate(190%)',
-    WebkitBackdropFilter: 'blur(16px) saturate(190%)',
+      'linear-gradient(155deg, rgba(254, 226, 226, 0.90) 0%, rgba(254, 202, 202, 0.76) 100%)',
+    backgroundColor: 'rgba(254, 226, 226, 0.86)',
+    backdropFilter: 'blur(18px) saturate(200%)',
+    WebkitBackdropFilter: 'blur(18px) saturate(200%)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.85)',
-    borderBottomColor: 'rgba(248, 113, 113, 0.4)',
+    borderTopColor: 'rgba(255, 255, 255, 0.90)',
+    borderBottomColor: 'rgba(248, 113, 113, 0.45)',
     boxShadow:
-      '0 4px 12px rgba(220, 38, 38, 0.14), inset 0 1px 1.5px rgba(255, 255, 255, 0.8)',
+      '0 6px 16px rgba(220, 38, 38, 0.16), inset 0 1.5px 2px rgba(255, 255, 255, 0.88)',
   },
   default: {
+    borderRadius: 999,
+    minHeight: 46,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: '#FEE2E2',
     borderWidth: 1,
     borderColor: '#FCA5A5',
   },
 });
 
+// Varian Tombol Kapsul Kompak untuk Kartu Laporan & Chip Filter
+const liquidPillCompactBlue: any = {
+  ...liquidGlassBlueBtn,
+  minHeight: 38,
+  paddingVertical: 9,
+  paddingHorizontal: 16,
+};
+
+const liquidPillCompactOutline: any = {
+  ...liquidGlassOutlineBtn,
+  minHeight: 38,
+  paddingVertical: 9,
+  paddingHorizontal: 16,
+};
+
+const liquidPillCompactDanger: any = {
+  ...liquidGlassDangerBtn,
+  minHeight: 38,
+  paddingVertical: 9,
+  paddingHorizontal: 16,
+};
+
 const liquidIndicatorStyle: any = Platform.select({
   web: {
     background:
-      'linear-gradient(145deg, rgba(59, 130, 246, 0.88) 0%, rgba(29, 78, 216, 0.76) 100%)',
+      'linear-gradient(145deg, rgba(59, 130, 246, 0.90) 0%, rgba(29, 78, 216, 0.78) 100%)',
     backdropFilter: 'blur(20px) saturate(240%)',
     WebkitBackdropFilter: 'blur(20px) saturate(240%)',
     borderWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.92)',
-    borderLeftColor: 'rgba(219, 234, 254, 0.7)',
-    borderRightColor: 'rgba(147, 197, 253, 0.45)',
-    borderBottomColor: 'rgba(30, 64, 175, 0.35)',
+    borderTopColor: 'rgba(255, 255, 255, 0.94)',
+    borderLeftColor: 'rgba(219, 234, 254, 0.74)',
+    borderRightColor: 'rgba(147, 197, 253, 0.48)',
+    borderBottomColor: 'rgba(30, 64, 175, 0.36)',
     boxShadow:
-      '0 8px 20px rgba(37, 99, 235, 0.36), inset 0 1.5px 3px rgba(255, 255, 255, 0.75)',
+      '0 8px 20px rgba(37, 99, 235, 0.38), inset 0 1.5px 3px rgba(255, 255, 255, 0.78)',
   },
   default: {
-    backgroundColor: 'rgba(37, 99, 235, 0.92)',
+    backgroundColor: 'rgba(37, 99, 235, 0.94)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.75)',
+    borderColor: 'rgba(255, 255, 255, 0.78)',
     elevation: 4,
   },
 });
@@ -210,17 +280,19 @@ function LiquidButton({
   onPress,
   disabled,
   style,
+  containerStyle,
 }: {
   children: React.ReactNode;
   onPress?: () => void;
   disabled?: boolean;
   style?: any;
+  containerStyle?: any;
 }) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePressIn = () => {
     Animated.spring(scaleAnim, {
-      toValue: 0.93,
+      toValue: 0.94,
       friction: 6,
       tension: 180,
       useNativeDriver: false,
@@ -240,6 +312,7 @@ function LiquidButton({
     <TouchableOpacity
       activeOpacity={0.9}
       disabled={disabled}
+      style={containerStyle}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       onPress={onPress}
@@ -753,7 +826,11 @@ export default function App() {
           image: updatedImage,
         };
 
-        await api.put(`/products/${editingId}`, payload);
+        try {
+          await api.put(`/products/${editingId}`, payload);
+        } catch {
+          // Tetap lanjut perbarui state lokal jika ID item baru dibuat secara lokal
+        }
 
         setItems((prev) =>
           prev.map((item) =>
@@ -824,18 +901,39 @@ export default function App() {
     setSubScreen(null);
   };
 
-  // [DELETE] Hapus Laporan
-  const handleDelete = async (id: number): Promise<void> => {
+  // [DELETE] Hapus Laporan (Berjalan Mulus di Web maupun Mobile)
+  const executeDelete = async (id: number): Promise<void> => {
     try {
       await api.delete(`/products/${id}`);
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      if (editingId === id) resetForm();
-      if (selectedItem?.id === id) setSubScreen(null);
-      showFlash(`Laporan #${id} berhasil dihapus dari daftar.`);
-    } catch (err) {
-      const msg = getApiErrorMessage(err);
-      if (msg) showFlash(msg, 'error');
+    } catch {
+      // Tetap lanjut menghapus item lokal meskipun ID di luar range FakeStoreAPI
     }
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    if (editingId === id) resetForm();
+    if (selectedItem?.id === id) setSubScreen(null);
+    showFlash(`Laporan #${id} berhasil dihapus dari daftar.`);
+  };
+
+  const handleDelete = (item: LostFoundItem): void => {
+    if (Platform.OS === 'web') {
+      const confirmed =
+        typeof window !== 'undefined'
+          ? window.confirm(`Yakin ingin menghapus laporan "${item.title}"?`)
+          : true;
+      if (confirmed) {
+        executeDelete(item.id);
+      }
+      return;
+    }
+
+    Alert.alert('Hapus Laporan', `Yakin ingin menghapus "${item.title}"?`, [
+      { text: 'Batal', style: 'cancel' },
+      {
+        text: 'Hapus',
+        style: 'destructive',
+        onPress: () => executeDelete(item.id),
+      },
+    ]);
   };
 
   // [PUT] Serahkan Barang ke Pos Satpam
@@ -843,13 +941,17 @@ export default function App() {
     if (!selectedItem) return;
     setSubmitting(true);
     try {
-      await api.put(`/products/${selectedItem.id}`, {
-        title: selectedItem.title,
-        price: 0,
-        description: selectedItem.description,
-        category: selectedItem.category,
-        image: selectedItem.image,
-      });
+      try {
+        await api.put(`/products/${selectedItem.id}`, {
+          title: selectedItem.title,
+          price: 0,
+          description: selectedItem.description,
+          category: selectedItem.category,
+          image: selectedItem.image,
+        });
+      } catch {
+        // Fallback aman untuk item lokal
+      }
 
       const updatedItem: LostFoundItem = {
         ...selectedItem,
@@ -888,7 +990,7 @@ export default function App() {
         : styles.statusTextSatpam;
 
     return (
-      <View style={[styles.statusBadge, boxStyle]}>
+      <View style={[styles.statusBadge, boxStyle, { borderRadius: 999 }]}>
         <Text style={textStyle}>{itemStatus}</Text>
       </View>
     );
@@ -898,7 +1000,13 @@ export default function App() {
   if (authScreen === 'splash') {
     return (
       <View style={styles.splashContainer}>
-        <View style={[styles.splashLogoBox, liquidGlassBlueBtn]}>
+        <View
+          style={[
+            styles.splashLogoBox,
+            liquidGlassBlueBtn,
+            { width: 84, height: 84, borderRadius: 42, paddingHorizontal: 0 },
+          ]}
+        >
           <Ionicons name="search" size={40} color="#FFFFFF" />
         </View>
         <Text style={styles.splashTitle}>Find It</Text>
@@ -915,7 +1023,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <View style={[styles.container, styles.authContainer]}>
-          <View style={[styles.authBadge, liquidGlassOutlineBtn]}>
+          <View style={[styles.authBadge, liquidGlassOutlineBtn, { minHeight: 34, paddingVertical: 6 }]}>
             <Text style={styles.authBadgeText}>Find It • Lost & Found</Text>
           </View>
           <Text style={styles.authTitle}>Temukan Kembali Barangmu Lebih Cepat</Text>
@@ -924,23 +1032,23 @@ export default function App() {
           </Text>
 
           <LiquidButton
-            style={[styles.btnBlue, liquidGlassBlueBtn, { marginBottom: 12 }]}
+            style={[liquidGlassBlueBtn, { marginBottom: 14, width: '100%' }]}
             onPress={() => {
               resetAuthInputs();
               setAuthScreen('login');
             }}
           >
-            <Text style={styles.btnText}>Masuk ke Akun</Text>
+            <Text style={[styles.btnText, { fontSize: 15 }]}>Masuk ke Akun</Text>
           </LiquidButton>
 
           <LiquidButton
-            style={[styles.btnOutline, liquidGlassOutlineBtn]}
+            style={[liquidGlassOutlineBtn, { width: '100%' }]}
             onPress={() => {
               resetAuthInputs();
               setAuthScreen('register');
             }}
           >
-            <Text style={styles.btnOutlineText}>Daftar Akun Baru</Text>
+            <Text style={[styles.btnOutlineText, { fontSize: 15 }]}>Daftar Akun Baru</Text>
           </LiquidButton>
         </View>
       </SafeAreaView>
@@ -952,7 +1060,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
-          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0 }]}>
+          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0, borderRadius: 24 }]}>
             <Text style={styles.authTitle}>Masuk ke Find It</Text>
             <Text style={styles.authSubtitle}>
               Masukkan Email atau NIM beserta kata sandi akun yang sudah terdaftar.
@@ -962,7 +1070,7 @@ export default function App() {
               <View
                 style={[
                   styles.flashBar,
-                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14, borderRadius: 16 },
                   flash.type === 'error' ? styles.flashError : styles.flashSuccess,
                 ]}
               >
@@ -982,7 +1090,7 @@ export default function App() {
                 style={[
                   styles.flashBar,
                   styles.flashError,
-                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14, borderRadius: 16 },
                 ]}
               >
                 <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
@@ -992,7 +1100,7 @@ export default function App() {
 
             <Text style={styles.label}>Email / NIM</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Contoh: 240705075@student.ar-raniry.ac.id"
               value={authEmail}
               onChangeText={(val) => {
@@ -1025,7 +1133,7 @@ export default function App() {
             </View>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Masukkan kata sandi..."
               secureTextEntry
               value={authPassword}
@@ -1035,22 +1143,21 @@ export default function App() {
               }}
             />
 
-            <Text style={{ fontSize: 11.5, color: '#64748B', marginBottom: 12 }}>
+            <Text style={{ fontSize: 11.5, color: '#64748B', marginBottom: 14 }}>
               Akun Demo: <Text style={{ fontWeight: '700' }}>240705075</Text> • Sandi:{' '}
               <Text style={{ fontWeight: '700' }}>123456</Text>
             </Text>
 
             <LiquidButton
               style={[
-                styles.btnBlue,
                 liquidGlassBlueBtn,
-                { marginBottom: 16 },
+                { marginBottom: 16, width: '100%' },
                 authLoading && styles.btnDisabled,
               ]}
               disabled={authLoading}
               onPress={handleLogin}
             >
-              <Text style={styles.btnText}>
+              <Text style={[styles.btnText, { fontSize: 15 }]}>
                 {authLoading ? 'Memeriksa Akun...' : 'Masuk Sekarang'}
               </Text>
             </LiquidButton>
@@ -1076,7 +1183,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
-          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0 }]}>
+          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0, borderRadius: 24 }]}>
             <Text style={styles.authTitle}>Atur Ulang Kata Sandi</Text>
             <Text style={styles.authSubtitle}>
               Verifikasi Email dan NIM akunmu yang terdaftar untuk membuat kata sandi baru.
@@ -1087,7 +1194,7 @@ export default function App() {
                 style={[
                   styles.flashBar,
                   styles.flashError,
-                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14, borderRadius: 16 },
                 ]}
               >
                 <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
@@ -1097,7 +1204,7 @@ export default function App() {
 
             <Text style={styles.label}>Email Terdaftar</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="email@student.ar-raniry.ac.id"
               value={authEmail}
               onChangeText={(val) => {
@@ -1109,7 +1216,7 @@ export default function App() {
 
             <Text style={styles.label}>NIM Terdaftar</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Contoh: 240705075"
               value={authNim}
               onChangeText={(val) => {
@@ -1120,7 +1227,7 @@ export default function App() {
 
             <Text style={styles.label}>Kata Sandi Baru</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Minimal 6 karakter baru..."
               secureTextEntry
               value={authNewPassword}
@@ -1132,15 +1239,14 @@ export default function App() {
 
             <LiquidButton
               style={[
-                styles.btnBlue,
                 liquidGlassBlueBtn,
-                { marginTop: 6, marginBottom: 14 },
+                { marginTop: 6, marginBottom: 14, width: '100%' },
                 authLoading && styles.btnDisabled,
               ]}
               disabled={authLoading}
               onPress={handleResetPassword}
             >
-              <Text style={styles.btnText}>
+              <Text style={[styles.btnText, { fontSize: 15 }]}>
                 {authLoading ? 'Menyimpan Sandi...' : 'Simpan Kata Sandi Baru'}
               </Text>
             </LiquidButton>
@@ -1166,7 +1272,7 @@ export default function App() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={[styles.container, styles.authContainer]}>
-          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0 }]}>
+          <View style={[styles.detailCard, liquidGlassPanel, { margin: 0, borderRadius: 24 }]}>
             <Text style={styles.authTitle}>Daftar Akun Find It</Text>
             <Text style={styles.authSubtitle}>
               Lengkapi seluruh data diri di bawah agar akun tersimpan di cloud dan bisa dipakai di perangkat mana saja.
@@ -1177,7 +1283,7 @@ export default function App() {
                 style={[
                   styles.flashBar,
                   styles.flashError,
-                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14 },
+                  { marginHorizontal: 0, marginTop: 0, marginBottom: 14, borderRadius: 16 },
                 ]}
               >
                 <View style={[styles.flashDot, { backgroundColor: '#EF4444' }]} />
@@ -1187,7 +1293,7 @@ export default function App() {
 
             <Text style={styles.label}>Nama Lengkap</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Nama lengkap sesuai KTM..."
               value={authName}
               onChangeText={(val) => {
@@ -1197,7 +1303,7 @@ export default function App() {
             />
             <Text style={styles.label}>NIM</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Contoh: 240705075"
               value={authNim}
               onChangeText={(val) => {
@@ -1207,7 +1313,7 @@ export default function App() {
             />
             <Text style={styles.label}>Nomor WhatsApp</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Contoh: 0812-3456-7890"
               value={authPhone}
               onChangeText={(val) => {
@@ -1218,7 +1324,7 @@ export default function App() {
             />
             <Text style={styles.label}>Email</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="email@student.ar-raniry.ac.id"
               value={authEmail}
               onChangeText={(val) => {
@@ -1229,7 +1335,7 @@ export default function App() {
             />
             <Text style={styles.label}>Kata Sandi</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, { borderRadius: 16 }]}
               placeholder="Minimal 6 karakter"
               secureTextEntry
               value={authPassword}
@@ -1240,15 +1346,14 @@ export default function App() {
             />
             <LiquidButton
               style={[
-                styles.btnBlue,
                 liquidGlassBlueBtn,
-                { marginTop: 8, marginBottom: 14 },
+                { marginTop: 8, marginBottom: 14, width: '100%' },
                 authLoading && styles.btnDisabled,
               ]}
               disabled={authLoading}
               onPress={handleRegister}
             >
-              <Text style={styles.btnText}>
+              <Text style={[styles.btnText, { fontSize: 15 }]}>
                 {authLoading ? 'Mendaftarkan...' : 'Daftar Akun Sekarang'}
               </Text>
             </LiquidButton>
@@ -1299,9 +1404,17 @@ export default function App() {
           <View style={[styles.topHeader, liquidGlassPanel]}>
             <LiquidButton
               onPress={() => setSubScreen(null)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}
+              containerStyle={{ flex: 1 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
             >
-              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              <View
+                style={[
+                  liquidGlassOutlineBtn,
+                  { width: 40, height: 40, minHeight: 40, paddingHorizontal: 0, paddingVertical: 0 },
+                ]}
+              >
+                <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.heading} numberOfLines={1}>
                   {activeThread.partnerName}
@@ -1314,14 +1427,11 @@ export default function App() {
 
             <LiquidButton
               style={[
-                liquidGlassOutlineBtn,
+                liquidPillCompactOutline,
                 {
-                  paddingHorizontal: 12,
-                  paddingVertical: 8,
-                  borderRadius: 12,
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 5,
+                  gap: 6,
                 },
               ]}
               onPress={() =>
@@ -1331,8 +1441,8 @@ export default function App() {
                 )
               }
             >
-              <Ionicons name="logo-whatsapp" size={16} color="#059669" />
-              <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#059669' }}>
+              <Ionicons name="logo-whatsapp" size={17} color="#059669" />
+              <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#059669' }}>
                 WhatsApp
               </Text>
             </LiquidButton>
@@ -1343,8 +1453,8 @@ export default function App() {
               style={[
                 liquidGlassPanel,
                 {
-                  padding: 10,
-                  borderRadius: 12,
+                  padding: 12,
+                  borderRadius: 16,
                   marginBottom: 14,
                 },
               ]}
@@ -1364,9 +1474,11 @@ export default function App() {
                     isMe ? liquidGlassBlueBtn : liquidGlassPanel,
                     {
                       alignSelf: isMe ? 'flex-end' : 'flex-start',
+                      alignItems: 'flex-start',
                       maxWidth: '82%',
-                      padding: 12,
-                      borderRadius: 16,
+                      paddingVertical: 12,
+                      paddingHorizontal: 16,
+                      borderRadius: 20,
                       marginBottom: 10,
                     },
                   ]}
@@ -1395,7 +1507,7 @@ export default function App() {
                       fontSize: 10,
                       color: isMe ? '#DBEAFE' : '#64748B',
                       marginTop: 4,
-                      textAlign: 'right',
+                      alignSelf: 'flex-end',
                     }}
                   >
                     {msg.time}
@@ -1413,15 +1525,15 @@ export default function App() {
                 bottom: 0,
                 left: 0,
                 right: 0,
-                padding: 10,
+                padding: 12,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 8,
+                gap: 10,
               },
             ]}
           >
             <TextInput
-              style={[styles.input, { flex: 1, marginBottom: 0, borderRadius: 20 }]}
+              style={[styles.input, { flex: 1, marginBottom: 0, borderRadius: 999, paddingHorizontal: 16 }]}
               placeholder={`Balas pesan ke ${activeThread.partnerName}...`}
               value={replyText}
               onChangeText={setReplyText}
@@ -1430,11 +1542,10 @@ export default function App() {
               style={[
                 liquidGlassBlueBtn,
                 {
-                  width: 44,
-                  height: 44,
-                  borderRadius: 22,
-                  justifyContent: 'center',
-                  alignItems: 'center',
+                  width: 48,
+                  height: 48,
+                  paddingHorizontal: 0,
+                  paddingVertical: 0,
                 },
               ]}
               onPress={() => {
@@ -1455,7 +1566,7 @@ export default function App() {
                 setReplyText('');
               }}
             >
-              <Ionicons name="send" size={18} color="#FFFFFF" />
+              <Ionicons name="send" size={19} color="#FFFFFF" />
             </LiquidButton>
           </View>
         </View>
@@ -1473,9 +1584,16 @@ export default function App() {
               onPress={() =>
                 setSubScreen(subScreen === 'detail' ? null : 'detail')
               }
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
             >
-              <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              <View
+                style={[
+                  liquidGlassOutlineBtn,
+                  { width: 40, height: 40, minHeight: 40, paddingHorizontal: 0, paddingVertical: 0 },
+                ]}
+              >
+                <Ionicons name="arrow-back" size={20} color="#0F172A" />
+              </View>
               <Text style={styles.heading}>
                 {subScreen === 'detail'
                   ? 'Detail Barang'
@@ -1490,6 +1608,7 @@ export default function App() {
             <View
               style={[
                 styles.flashBar,
+                { borderRadius: 16 },
                 flash.type === 'error' ? styles.flashError : styles.flashSuccess,
               ]}
             >
@@ -1512,7 +1631,7 @@ export default function App() {
 
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
             {subScreen === 'detail' && (
-              <View style={[styles.detailCard, liquidGlassPanel]}>
+              <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
                 <View style={styles.detailImageBox}>
                   <Image
                     source={{ uri: selectedItem.image }}
@@ -1548,42 +1667,42 @@ export default function App() {
                   <Text style={styles.detailValue}>{selectedItem.reporterPhone}</Text>
                 </View>
 
-                <View style={{ gap: 10, marginTop: 18 }}>
+                <View style={{ gap: 12, marginTop: 20 }}>
                   <LiquidButton
-                    style={[styles.btnBlue, liquidGlassBlueBtn]}
+                    style={[liquidGlassBlueBtn, { width: '100%' }]}
                     onPress={() => setSubScreen('hubungi')}
                   >
-                    <Text style={styles.btnText}>Hubungi Pelapor / Penemu</Text>
+                    <Text style={[styles.btnText, { fontSize: 15 }]}>Hubungi Pelapor / Penemu</Text>
                   </LiquidButton>
 
                   {selectedItem.status !== 'Di Pos Satpam' && (
                     <LiquidButton
-                      style={[styles.btnGreen, liquidGlassGreenBtn]}
+                      style={[liquidGlassGreenBtn, { width: '100%' }]}
                       onPress={() => setSubScreen('satpam')}
                     >
-                      <Text style={styles.btnText}>Serahkan ke Pos Satpam</Text>
+                      <Text style={[styles.btnText, { fontSize: 15 }]}>Serahkan ke Pos Satpam</Text>
                     </LiquidButton>
                   )}
 
                   <LiquidButton
-                    style={[styles.btnOutline, liquidGlassOutlineBtn]}
+                    style={[liquidGlassOutlineBtn, { width: '100%' }]}
                     onPress={() => startEdit(selectedItem)}
                   >
-                    <Text style={styles.btnOutlineText}>Edit Laporan Ini</Text>
+                    <Text style={[styles.btnOutlineText, { fontSize: 15 }]}>Edit Laporan Ini</Text>
                   </LiquidButton>
                 </View>
               </View>
             )}
 
             {subScreen === 'hubungi' && (
-              <View style={[styles.detailCard, liquidGlassPanel]}>
+              <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
                 <Text style={styles.formTitle}>Chat dengan {selectedItem.reporterName}</Text>
                 <Text style={[styles.cardMeta, { marginTop: 4, marginBottom: 14 }]}>
                   Nomor WhatsApp: {selectedItem.reporterPhone}
                 </Text>
                 <Text style={styles.label}>Pesan Konfirmasi Kepemilikan / Penemuan</Text>
                 <TextInput
-                  style={[styles.input, styles.textArea]}
+                  style={[styles.input, styles.textArea, { borderRadius: 16 }]}
                   placeholder="Halo, saya melihat laporan barang ini di Find It. Ciri-ciri barang..."
                   value={contactMessage}
                   onChangeText={setContactMessage}
@@ -1591,7 +1710,7 @@ export default function App() {
                 />
 
                 <LiquidButton
-                  style={[styles.btnBlue, liquidGlassBlueBtn, { marginBottom: 10 }]}
+                  style={[liquidGlassBlueBtn, { marginBottom: 12, width: '100%' }]}
                   onPress={() => {
                     if (!contactMessage.trim()) {
                       showFlash('Tulis pesan terlebih dahulu sebelum mengirim.', 'error');
@@ -1607,11 +1726,11 @@ export default function App() {
                     setSubScreen('chat_room');
                   }}
                 >
-                  <Text style={styles.btnText}>Kirim & Buka Ruang Chat</Text>
+                  <Text style={[styles.btnText, { fontSize: 15 }]}>Kirim & Buka Ruang Chat</Text>
                 </LiquidButton>
 
                 <LiquidButton
-                  style={[styles.btnGreen, liquidGlassGreenBtn]}
+                  style={[liquidGlassGreenBtn, { width: '100%' }]}
                   onPress={() => {
                     const textToSend =
                       contactMessage.trim() ||
@@ -1619,37 +1738,37 @@ export default function App() {
                     openWhatsApp(selectedItem.reporterPhone, textToSend);
                   }}
                 >
-                  <Text style={styles.btnText}>Lanjut Chat via WhatsApp</Text>
+                  <Text style={[styles.btnText, { fontSize: 15 }]}>Lanjut Chat via WhatsApp</Text>
                 </LiquidButton>
               </View>
             )}
 
             {subScreen === 'satpam' && (
-              <View style={[styles.detailCard, liquidGlassPanel]}>
+              <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
                 <Text style={styles.formTitle}>Berita Acara Serah Terima Pos Satpam</Text>
                 <Text style={[styles.cardMeta, { marginTop: 4, marginBottom: 14 }]}>
                   Barang akan diamankan di pos keamanan kampus dan status laporan otomatis diperbarui.
                 </Text>
                 <Text style={styles.label}>Pos & Petugas Penerima</Text>
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { borderRadius: 16 }]}
                   value={officerName}
                   onChangeText={setOfficerName}
                 />
                 <Text style={styles.label}>Catatan Kondisi Barang</Text>
                 <TextInput
-                  style={[styles.input, styles.textArea]}
+                  style={[styles.input, styles.textArea, { borderRadius: 16 }]}
                   placeholder="Contoh: Ditemukan di meja baca lantai 2 dalam keadaan utuh..."
                   value={handoverNote}
                   onChangeText={setHandoverNote}
                   multiline
                 />
                 <LiquidButton
-                  style={[styles.btnGreen, liquidGlassGreenBtn, submitting && styles.btnDisabled]}
+                  style={[liquidGlassGreenBtn, { width: '100%' }, submitting && styles.btnDisabled]}
                   disabled={submitting}
                   onPress={handleHandoverToSecurity}
                 >
-                  <Text style={styles.btnText}>
+                  <Text style={[styles.btnText, { fontSize: 15 }]}>
                     {submitting ? 'Memproses...' : 'Konfirmasi Penyerahan'}
                   </Text>
                 </LiquidButton>
@@ -1673,16 +1792,22 @@ export default function App() {
             </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <LiquidButton
-                style={[styles.iconCircleBtn, liquidGlassOutlineBtn]}
+                style={[
+                  liquidGlassOutlineBtn,
+                  { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
+                ]}
                 onPress={() => switchTabSmooth('cari')}
               >
-                <Ionicons name="search" size={19} color="#0F172A" />
+                <Ionicons name="search" size={20} color="#0F172A" />
               </LiquidButton>
               <LiquidButton
-                style={[styles.iconCircleBtn, liquidGlassOutlineBtn]}
+                style={[
+                  liquidGlassOutlineBtn,
+                  { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
+                ]}
                 onPress={() => switchTabSmooth('profil')}
               >
-                <Ionicons name="notifications-outline" size={20} color="#0F172A" />
+                <Ionicons name="notifications-outline" size={21} color="#0F172A" />
                 {chatThreads.length > 0 && <View style={styles.notifDot} />}
               </LiquidButton>
             </View>
@@ -1706,10 +1831,13 @@ export default function App() {
               </Text>
             </View>
             <LiquidButton
-              style={[styles.iconCircleBtn, liquidGlassOutlineBtn]}
+              style={[
+                liquidGlassOutlineBtn,
+                { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0 },
+              ]}
               onPress={() => fetchItems()}
             >
-              <Ionicons name="refresh" size={19} color="#2563EB" />
+              <Ionicons name="refresh" size={20} color="#2563EB" />
             </LiquidButton>
           </View>
         )}
@@ -1718,6 +1846,7 @@ export default function App() {
           <View
             style={[
               styles.flashBar,
+              { borderRadius: 16 },
               flash.type === 'error' ? styles.flashError : styles.flashSuccess,
             ]}
           >
@@ -1756,26 +1885,26 @@ export default function App() {
               <Text style={styles.loaderText}>Memuat dashboard Find It...</Text>
             </View>
           ) : error ? (
-            <View style={[styles.emptyBox, liquidGlassPanel, { marginHorizontal: 16, marginTop: 20 }]}>
+            <View style={[styles.emptyBox, liquidGlassPanel, { marginHorizontal: 16, marginTop: 20, borderRadius: 22 }]}>
               <Text style={[styles.emptyTitle, { color: '#DC2626' }]}>{error}</Text>
               <LiquidButton
-                style={[styles.btnBlue, liquidGlassBlueBtn, { marginTop: 12, paddingHorizontal: 20 }]}
+                style={[liquidGlassBlueBtn, { marginTop: 14, paddingHorizontal: 26 }]}
                 onPress={() => fetchItems()}
               >
-                <Text style={styles.btnText}>Coba Lagi</Text>
+                <Text style={[styles.btnText, { fontSize: 15 }]}>Coba Lagi</Text>
               </LiquidButton>
             </View>
           ) : (
             <FlatList
               data={homeFilteredItems}
               keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={[styles.listContent, { paddingBottom: 110 }]}
+              contentContainerStyle={[styles.listContent, { paddingBottom: 115 }]}
               ListHeaderComponent={
                 <View>
-                  <View style={styles.heroBanner}>
+                  <View style={[styles.heroBanner, { borderRadius: 26 }]}>
                     <View style={styles.heroTopRow}>
                       <View style={{ flex: 1 }}>
-                        <View style={styles.heroPill}>
+                        <View style={[styles.heroPill, { borderRadius: 999 }]}>
                           <Text style={styles.heroPillText}>FIND IT CAMPUS HUB</Text>
                         </View>
                         <Text style={styles.heroTitle}>
@@ -1785,7 +1914,7 @@ export default function App() {
                       <Ionicons name="shield-checkmark" size={34} color="#60A5FA" />
                     </View>
 
-                    <View style={styles.heroStatsGrid}>
+                    <View style={[styles.heroStatsGrid, { borderRadius: 18 }]}>
                       <View style={styles.heroStatItem}>
                         <Text style={[styles.heroStatNum, { color: '#FCA5A5' }]}>
                           {countHilang}
@@ -1810,77 +1939,99 @@ export default function App() {
 
                     <View style={styles.heroActionRow}>
                       <LiquidButton
-                        style={[styles.heroBtnPrimary, liquidGlassBlueBtn]}
+                        containerStyle={{ flex: 1 }}
+                        style={[
+                          liquidGlassBlueBtn,
+                          { flexDirection: 'row', gap: 7, minHeight: 46, paddingHorizontal: 14 },
+                        ]}
                         onPress={() => {
                           resetForm();
                           setStatus('Hilang');
                           switchTabSmooth('laporan');
                         }}
                       >
-                        <Ionicons name="add-circle-outline" size={17} color="#FFFFFF" />
-                        <Text style={styles.heroBtnText}>Buat Laporan</Text>
+                        <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
+                        <Text style={[styles.heroBtnText, { fontSize: 13.5 }]}>Buat Laporan</Text>
                       </LiquidButton>
+
                       <LiquidButton
-                        style={styles.heroBtnSecondary}
+                        containerStyle={{ flex: 1 }}
+                        style={[
+                          styles.heroBtnSecondary,
+                          {
+                            borderRadius: 999,
+                            minHeight: 46,
+                            paddingVertical: 12,
+                            paddingHorizontal: 14,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 7,
+                          },
+                        ]}
                         onPress={() => {
                           setStatusFilter('Di Pos Satpam');
                           switchTabSmooth('cari');
                         }}
                       >
-                        <Ionicons name="location-outline" size={17} color="#FFFFFF" />
-                        <Text style={styles.heroBtnText}>Cek Pos Satpam</Text>
+                        <Ionicons name="location-outline" size={18} color="#FFFFFF" />
+                        <Text style={[styles.heroBtnText, { fontSize: 13.5 }]}>Cek Pos Satpam</Text>
                       </LiquidButton>
                     </View>
                   </View>
 
                   <View style={styles.quickGrid}>
                     <LiquidButton
-                      style={[styles.quickCard, liquidGlassPanel]}
+                      containerStyle={{ flex: 1 }}
+                      style={[styles.quickCard, liquidGlassPanel, { borderRadius: 22, paddingVertical: 14 }]}
                       onPress={() => {
                         resetForm();
                         setStatus('Hilang');
                         switchTabSmooth('laporan');
                       }}
                     >
-                      <View style={[styles.quickIconBox, { backgroundColor: '#FEF2F2' }]}>
-                        <Ionicons name="alert-circle" size={21} color="#DC2626" />
+                      <View style={[styles.quickIconBox, { backgroundColor: '#FEF2F2', borderRadius: 999 }]}>
+                        <Ionicons name="alert-circle" size={22} color="#DC2626" />
                       </View>
                       <Text style={styles.quickLabel}>Lapor Hilang</Text>
                     </LiquidButton>
 
                     <LiquidButton
-                      style={[styles.quickCard, liquidGlassPanel]}
+                      containerStyle={{ flex: 1 }}
+                      style={[styles.quickCard, liquidGlassPanel, { borderRadius: 22, paddingVertical: 14 }]}
                       onPress={() => {
                         resetForm();
                         setStatus('Ditemukan');
                         switchTabSmooth('laporan');
                       }}
                     >
-                      <View style={[styles.quickIconBox, { backgroundColor: '#ECFDF5' }]}>
-                        <Ionicons name="checkmark-circle" size={21} color="#059669" />
+                      <View style={[styles.quickIconBox, { backgroundColor: '#ECFDF5', borderRadius: 999 }]}>
+                        <Ionicons name="checkmark-circle" size={22} color="#059669" />
                       </View>
                       <Text style={styles.quickLabel}>Lapor Temuan</Text>
                     </LiquidButton>
 
                     <LiquidButton
-                      style={[styles.quickCard, liquidGlassPanel]}
+                      containerStyle={{ flex: 1 }}
+                      style={[styles.quickCard, liquidGlassPanel, { borderRadius: 22, paddingVertical: 14 }]}
                       onPress={() => {
                         setStatusFilter('Di Pos Satpam');
                         switchTabSmooth('cari');
                       }}
                     >
-                      <View style={[styles.quickIconBox, { backgroundColor: '#EFF6FF' }]}>
-                        <Ionicons name="shield" size={20} color="#2563EB" />
+                      <View style={[styles.quickIconBox, { backgroundColor: '#EFF6FF', borderRadius: 999 }]}>
+                        <Ionicons name="shield" size={21} color="#2563EB" />
                       </View>
                       <Text style={styles.quickLabel}>Pos Satpam</Text>
                     </LiquidButton>
 
                     <LiquidButton
-                      style={[styles.quickCard, liquidGlassPanel]}
+                      containerStyle={{ flex: 1 }}
+                      style={[styles.quickCard, liquidGlassPanel, { borderRadius: 22, paddingVertical: 14 }]}
                       onPress={() => switchTabSmooth('profil')}
                     >
-                      <View style={[styles.quickIconBox, { backgroundColor: '#F5F3FF' }]}>
-                        <Ionicons name="chatbubbles" size={20} color="#7C3AED" />
+                      <View style={[styles.quickIconBox, { backgroundColor: '#F5F3FF', borderRadius: 999 }]}>
+                        <Ionicons name="chatbubbles" size={21} color="#7C3AED" />
                       </View>
                       <Text style={styles.quickLabel}>Kotak Masuk</Text>
                     </LiquidButton>
@@ -1901,7 +2052,7 @@ export default function App() {
                     {items.slice(0, 4).map((feat) => (
                       <LiquidButton
                         key={feat.id}
-                        style={[styles.featuredCard, liquidGlassPanel]}
+                        style={[styles.featuredCard, liquidGlassPanel, { borderRadius: 20 }]}
                         onPress={() => {
                           setSelectedItem(feat);
                           setSubScreen('detail');
@@ -1936,14 +2087,13 @@ export default function App() {
                   <ScrollView
                     horizontal
                     showsHorizontalScrollIndicator={false}
-                    style={{ marginBottom: 12 }}
+                    style={{ marginBottom: 14 }}
                   >
                     {homeCategories.map((cat) => (
                       <LiquidButton
                         key={cat}
                         style={[
-                          styles.filterChip,
-                          homeCategory === cat ? liquidGlassBlueBtn : liquidGlassOutlineBtn,
+                          homeCategory === cat ? liquidPillCompactBlue : liquidPillCompactOutline,
                           { marginRight: 8 },
                         ]}
                         onPress={() => setHomeCategory(cat)}
@@ -1951,7 +2101,7 @@ export default function App() {
                         <Text
                           style={[
                             styles.filterChipText,
-                            { textTransform: 'capitalize' },
+                            { textTransform: 'capitalize', fontSize: 13 },
                             homeCategory === cat && styles.filterChipTextActive,
                           ]}
                         >
@@ -1964,7 +2114,7 @@ export default function App() {
               }
               renderItem={({ item }) => (
                 <LiquidButton
-                  style={[styles.card, liquidGlassPanel]}
+                  style={[styles.card, liquidGlassPanel, { borderRadius: 20 }]}
                   onPress={() => {
                     setSelectedItem(item);
                     setSubScreen('detail');
@@ -2004,7 +2154,7 @@ export default function App() {
         {activeTab === 'cari' && (
           <View style={{ flex: 1 }}>
             <View style={styles.searchBox}>
-              <View style={[styles.searchInputWrapper, liquidGlassPanel]}>
+              <View style={[styles.searchInputWrapper, liquidGlassPanel, { borderRadius: 999, paddingHorizontal: 16 }]}>
                 <Ionicons name="search" size={18} color="#64748B" />
                 <TextInput
                   style={styles.searchInput}
@@ -2021,19 +2171,22 @@ export default function App() {
               </View>
             </View>
 
-            <View style={styles.filterRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ maxHeight: 52, marginBottom: 8 }}
+              contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
+            >
               {(['Semua', 'Hilang', 'Ditemukan', 'Di Pos Satpam'] as const).map((st) => (
                 <LiquidButton
                   key={st}
-                  style={[
-                    styles.filterChip,
-                    statusFilter === st ? liquidGlassBlueBtn : liquidGlassOutlineBtn,
-                  ]}
+                  style={statusFilter === st ? liquidPillCompactBlue : liquidPillCompactOutline}
                   onPress={() => setStatusFilter(st)}
                 >
                   <Text
                     style={[
                       styles.filterChipText,
+                      { fontSize: 13 },
                       statusFilter === st && styles.filterChipTextActive,
                     ]}
                   >
@@ -2041,14 +2194,14 @@ export default function App() {
                   </Text>
                 </LiquidButton>
               ))}
-            </View>
+            </ScrollView>
 
             <FlatList
               data={searchFilteredItems}
               keyExtractor={(item) => String(item.id)}
-              contentContainerStyle={[styles.listContent, { paddingBottom: 110 }]}
+              contentContainerStyle={[styles.listContent, { paddingBottom: 115 }]}
               ListEmptyComponent={
-                <View style={[styles.emptyBox, liquidGlassPanel]}>
+                <View style={[styles.emptyBox, liquidGlassPanel, { borderRadius: 22 }]}>
                   <Text style={styles.emptyTitle}>Barang tidak ditemukan</Text>
                   <Text style={styles.emptySub}>
                     Coba kata kunci lain atau ubah filter status di atas.
@@ -2057,7 +2210,7 @@ export default function App() {
               }
               renderItem={({ item }) => (
                 <LiquidButton
-                  style={[styles.card, liquidGlassPanel]}
+                  style={[styles.card, liquidGlassPanel, { borderRadius: 20 }]}
                   onPress={() => {
                     setSelectedItem(item);
                     setSubScreen('detail');
@@ -2098,9 +2251,9 @@ export default function App() {
           <FlatList
             data={myItems}
             keyExtractor={(item) => String(item.id)}
-            contentContainerStyle={[styles.listContent, { paddingBottom: 110 }]}
+            contentContainerStyle={[styles.listContent, { paddingBottom: 115 }]}
             ListHeaderComponent={
-              <View style={[styles.formCard, liquidGlassPanel]}>
+              <View style={[styles.formCard, liquidGlassPanel, { borderRadius: 24 }]}>
                 <View style={styles.formTitleRow}>
                   <Text style={styles.formTitle}>
                     {editingId !== null
@@ -2108,13 +2261,20 @@ export default function App() {
                       : 'Buat Laporan Baru'}
                   </Text>
                   {editingId !== null && (
-                    <View style={styles.statusSatpam}>
+                    <View style={[styles.statusSatpam, { borderRadius: 999 }]}>
                       <Text style={styles.statusTextSatpam}>Mode Edit</Text>
                     </View>
                   )}
                 </View>
 
-                <LiquidButton style={[styles.imagePickerBox, liquidGlassOutlineBtn]} onPress={pickImage}>
+                <LiquidButton
+                  style={[
+                    styles.imagePickerBox,
+                    liquidGlassOutlineBtn,
+                    { borderRadius: 20, width: '100%' },
+                  ]}
+                  onPress={pickImage}
+                >
                   {imageUri ? (
                     <>
                       <Image
@@ -2135,7 +2295,7 @@ export default function App() {
                 </LiquidButton>
 
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { borderRadius: 16 }]}
                   placeholder="Nama barang (misal: Dompet Kulit Hitam)..."
                   value={title}
                   onChangeText={setTitle}
@@ -2143,13 +2303,13 @@ export default function App() {
 
                 <View style={styles.inputRow}>
                   <TextInput
-                    style={[styles.input, styles.halfInput]}
+                    style={[styles.input, styles.halfInput, { borderRadius: 16 }]}
                     placeholder="Kategori..."
                     value={category}
                     onChangeText={setCategory}
                   />
                   <TextInput
-                    style={[styles.input, styles.halfInput]}
+                    style={[styles.input, styles.halfInput, { borderRadius: 16 }]}
                     placeholder="Lokasi..."
                     value={location}
                     onChangeText={setLocation}
@@ -2157,26 +2317,24 @@ export default function App() {
                 </View>
 
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { borderRadius: 16 }]}
                   placeholder="Nomor WhatsApp aktif (misal: 0812-3456-7890)..."
                   value={reporterPhone}
                   onChangeText={setReporterPhone}
                   keyboardType="phone-pad"
                 />
 
-                <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
                   {(['Hilang', 'Ditemukan', 'Di Pos Satpam'] as ItemStatus[]).map((st) => (
                     <LiquidButton
                       key={st}
-                      style={[
-                        styles.filterChip,
-                        status === st ? liquidGlassBlueBtn : liquidGlassOutlineBtn,
-                      ]}
+                      style={status === st ? liquidPillCompactBlue : liquidPillCompactOutline}
                       onPress={() => setStatus(st)}
                     >
                       <Text
                         style={[
                           styles.filterChipText,
+                          { fontSize: 13 },
                           status === st && styles.filterChipTextActive,
                         ]}
                       >
@@ -2187,24 +2345,24 @@ export default function App() {
                 </View>
 
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { borderRadius: 16 }]}
                   placeholder="Ciri-ciri khusus & kronologi..."
                   value={description}
                   onChangeText={setDescription}
                 />
 
-                <View style={{ flexDirection: 'row', gap: 8 }}>
+                <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
                   <LiquidButton
+                    containerStyle={{ flex: 1 }}
                     style={[
-                      styles.btnBlue,
                       liquidGlassBlueBtn,
-                      { flex: 1 },
+                      { width: '100%' },
                       submitting && styles.btnDisabled,
                     ]}
                     disabled={submitting}
                     onPress={handleSaveReport}
                   >
-                    <Text style={styles.btnText}>
+                    <Text style={[styles.btnText, { fontSize: 15 }]}>
                       {submitting
                         ? 'Menyimpan...'
                         : editingId !== null
@@ -2215,17 +2373,17 @@ export default function App() {
 
                   {editingId !== null && (
                     <LiquidButton
-                      style={[styles.btnOutline, liquidGlassOutlineBtn, { paddingHorizontal: 16 }]}
+                      style={[liquidGlassOutlineBtn, { paddingHorizontal: 20 }]}
                       onPress={resetForm}
                     >
-                      <Text style={styles.btnOutlineText}>Batal</Text>
+                      <Text style={[styles.btnOutlineText, { fontSize: 14 }]}>Batal</Text>
                     </LiquidButton>
                   )}
                 </View>
               </View>
             }
             ListEmptyComponent={
-              <View style={[styles.emptyBox, liquidGlassPanel]}>
+              <View style={[styles.emptyBox, liquidGlassPanel, { borderRadius: 22 }]}>
                 <Text style={styles.emptyTitle}>Belum ada laporan Anda</Text>
                 <Text style={styles.emptySub}>
                   Gunakan formulir di atas untuk melaporkan barang hilang atau temuan.
@@ -2233,7 +2391,7 @@ export default function App() {
               </View>
             }
             renderItem={({ item }) => (
-              <View style={[styles.card, liquidGlassPanel]}>
+              <View style={[styles.card, liquidGlassPanel, { borderRadius: 20 }]}>
                 <View style={styles.thumbBox}>
                   <Image
                     source={{ uri: item.image }}
@@ -2256,31 +2414,24 @@ export default function App() {
                     </Text>
                   </View>
 
-                  <View style={styles.actions}>
+                  <View style={[styles.actions, { marginTop: 10, gap: 10 }]}>
                     <LiquidButton
-                      style={[styles.btnEdit, liquidGlassOutlineBtn]}
+                      containerStyle={{ flex: 1 }}
+                      style={[liquidPillCompactOutline, { width: '100%' }]}
                       onPress={() => startEdit(item)}
                     >
-                      <Text style={styles.editText}>Edit</Text>
+                      <Text style={[styles.editText, { fontSize: 13.5, fontWeight: '700' }]}>
+                        Edit
+                      </Text>
                     </LiquidButton>
                     <LiquidButton
-                      style={[styles.btnDelete, liquidGlassDangerBtn]}
-                      onPress={() =>
-                        Alert.alert(
-                          'Hapus Laporan',
-                          `Yakin ingin menghapus "${item.title}"?`,
-                          [
-                            { text: 'Batal', style: 'cancel' },
-                            {
-                              text: 'Hapus',
-                              style: 'destructive',
-                              onPress: () => handleDelete(item.id),
-                            },
-                          ]
-                        )
-                      }
+                      containerStyle={{ flex: 1 }}
+                      style={[liquidPillCompactDanger, { width: '100%' }]}
+                      onPress={() => handleDelete(item)}
                     >
-                      <Text style={styles.delText}>Hapus</Text>
+                      <Text style={[styles.delText, { fontSize: 13.5, fontWeight: '700' }]}>
+                        Hapus
+                      </Text>
                     </LiquidButton>
                   </View>
                 </View>
@@ -2292,22 +2443,22 @@ export default function App() {
         {/* ================= TAB 4: PROFIL & KOTAK MASUK ================= */}
         {activeTab === 'profil' && (
           <ScrollView contentContainerStyle={{ paddingBottom: 115 }}>
-            <View style={[styles.detailCard, liquidGlassPanel]}>
+            <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
               <View style={{ alignItems: 'center', marginBottom: 16 }}>
                 <View
                   style={[
                     liquidGlassOutlineBtn,
                     {
-                      width: 68,
-                      height: 68,
-                      borderRadius: 34,
-                      justifyContent: 'center',
-                      alignItems: 'center',
+                      width: 72,
+                      height: 72,
+                      minHeight: 72,
+                      paddingHorizontal: 0,
+                      paddingVertical: 0,
                       marginBottom: 10,
                     },
                   ]}
                 >
-                  <Ionicons name="person" size={32} color="#2563EB" />
+                  <Ionicons name="person" size={34} color="#2563EB" />
                 </View>
                 <Text style={styles.authTitle}>{user.name}</Text>
                 <Text style={styles.cardMeta}>NIM: {user.nim}</Text>
@@ -2317,22 +2468,23 @@ export default function App() {
                 <View style={{ marginBottom: 8 }}>
                   <Text style={styles.label}>Nama Lengkap</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, { borderRadius: 16 }]}
                     value={editProfileName}
                     onChangeText={setEditProfileName}
                     placeholder="Nama lengkap..."
                   />
                   <Text style={styles.label}>Nomor WhatsApp</Text>
                   <TextInput
-                    style={styles.input}
+                    style={[styles.input, { borderRadius: 16 }]}
                     value={editProfilePhone}
                     onChangeText={setEditProfilePhone}
                     placeholder="Nomor WhatsApp..."
                     keyboardType="phone-pad"
                   />
-                  <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+                  <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
                     <LiquidButton
-                      style={[styles.btnBlue, liquidGlassBlueBtn, { flex: 1 }]}
+                      containerStyle={{ flex: 1 }}
+                      style={[liquidGlassBlueBtn, { width: '100%' }]}
                       onPress={async () => {
                         if (!editProfileName.trim() || !editProfilePhone.trim()) {
                           showFlash('Nama dan Nomor WA tidak boleh kosong.', 'error');
@@ -2368,17 +2520,17 @@ export default function App() {
                         showFlash('Profil & Nomor WhatsApp diperbarui di cloud!');
                       }}
                     >
-                      <Text style={styles.btnText}>Simpan Profil</Text>
+                      <Text style={[styles.btnText, { fontSize: 14.5 }]}>Simpan Profil</Text>
                     </LiquidButton>
                     <LiquidButton
-                      style={[styles.btnOutline, liquidGlassOutlineBtn, { paddingHorizontal: 16 }]}
+                      style={[liquidGlassOutlineBtn, { paddingHorizontal: 20 }]}
                       onPress={() => {
                         setEditProfileName(user.name);
                         setEditProfilePhone(user.phone);
                         setIsEditingProfile(false);
                       }}
                     >
-                      <Text style={styles.btnOutlineText}>Batal</Text>
+                      <Text style={[styles.btnOutlineText, { fontSize: 14.5 }]}>Batal</Text>
                     </LiquidButton>
                   </View>
                 </View>
@@ -2398,34 +2550,37 @@ export default function App() {
                   </View>
 
                   <LiquidButton
-                    style={[styles.btnOutline, liquidGlassOutlineBtn, { marginTop: 16 }]}
+                    style={[liquidGlassOutlineBtn, { marginTop: 18, width: '100%' }]}
                     onPress={() => {
                       setEditProfileName(user.name);
                       setEditProfilePhone(user.phone);
                       setIsEditingProfile(true);
                     }}
                   >
-                    <Text style={styles.btnOutlineText}>Edit Nama & Nomor WhatsApp</Text>
+                    <Text style={[styles.btnOutlineText, { fontSize: 14.5 }]}>
+                      Edit Nama & Nomor WhatsApp
+                    </Text>
                   </LiquidButton>
                 </>
               )}
 
               <LiquidButton
                 style={[
-                  styles.btnDelete,
                   liquidGlassDangerBtn,
-                  { marginTop: 12, paddingVertical: 12, alignItems: 'center' },
+                  { marginTop: 12, width: '100%' },
                 ]}
                 onPress={() => {
                   resetAuthInputs();
                   setAuthScreen('main');
                 }}
               >
-                <Text style={[styles.delText, { fontSize: 13.5 }]}>Keluar dari Akun</Text>
+                <Text style={[styles.delText, { fontSize: 14.5, fontWeight: '700' }]}>
+                  Keluar dari Akun
+                </Text>
               </LiquidButton>
             </View>
 
-            <View style={[styles.detailCard, liquidGlassPanel, { marginTop: 0 }]}>
+            <View style={[styles.detailCard, liquidGlassPanel, { marginTop: 0, borderRadius: 24 }]}>
               <Text style={[styles.formTitle, { marginBottom: 4 }]}>
                 Kotak Masuk & Chat ({chatThreads.length})
               </Text>
@@ -2441,8 +2596,9 @@ export default function App() {
                     style={[
                       liquidGlassOutlineBtn,
                       {
-                        padding: 13,
-                        borderRadius: 14,
+                        padding: 14,
+                        borderRadius: 18,
+                        alignItems: 'stretch',
                         marginBottom: 10,
                       },
                     ]}
@@ -2531,7 +2687,7 @@ export default function App() {
               alignItems: 'center',
               paddingVertical: 7,
               paddingHorizontal: 8,
-              borderRadius: 30,
+              borderRadius: 999,
             },
             Platform.OS === 'web' ? ({ touchAction: 'none', userSelect: 'none' } as any) : {},
           ]}
@@ -2546,7 +2702,7 @@ export default function App() {
                 left: 8,
                 top: 6,
                 bottom: 6,
-                borderRadius: 24,
+                borderRadius: 999,
                 width: itemWidth,
                 transform: [{ translateX: tabAnimX }, { scale: tabScale }],
               },
@@ -2559,7 +2715,7 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
               paddingVertical: 6,
-              borderRadius: 22,
+              borderRadius: 999,
               gap: 3,
               zIndex: 2,
             }}
@@ -2588,7 +2744,7 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
               paddingVertical: 6,
-              borderRadius: 22,
+              borderRadius: 999,
               gap: 3,
               zIndex: 2,
             }}
@@ -2617,7 +2773,7 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
               paddingVertical: 6,
-              borderRadius: 22,
+              borderRadius: 999,
               gap: 3,
               zIndex: 2,
             }}
@@ -2646,7 +2802,7 @@ export default function App() {
               alignItems: 'center',
               justifyContent: 'center',
               paddingVertical: 6,
-              borderRadius: 22,
+              borderRadius: 999,
               gap: 3,
               zIndex: 2,
             }}
