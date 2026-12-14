@@ -739,7 +739,7 @@ export default function App() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      aspect: [4, 3],
+      aspect: [3, 4],
       quality: 0.7,
     });
 
@@ -1632,11 +1632,16 @@ export default function App() {
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
             {subScreen === 'detail' && (
               <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
-                <View style={styles.detailImageBox}>
+                <View style={{ alignItems: 'center', marginBottom: 14 }}>
                   <Image
                     source={{ uri: selectedItem.image }}
-                    style={styles.thumb}
-                    resizeMode="contain"
+                    style={{
+                      width: 210,
+                      height: 280,
+                      borderRadius: 18,
+                      backgroundColor: '#F1F5F9',
+                    }}
+                    resizeMode="cover"
                   />
                 </View>
 
@@ -2120,10 +2125,10 @@ export default function App() {
                     setSubScreen('detail');
                   }}
                 >
-                  <View style={styles.thumbBox}>
+                  <View style={[styles.thumbBox, { width: 78, height: 104, borderRadius: 14, overflow: 'hidden' }]}>
                     <Image
                       source={{ uri: item.image }}
-                      style={styles.thumb}
+                      style={{ width: '100%', height: '100%' }}
                       resizeMode="cover"
                     />
                   </View>
@@ -2276,19 +2281,26 @@ export default function App() {
                   onPress={pickImage}
                 >
                   {imageUri ? (
-                    <>
+                    <View style={{ alignItems: 'center', paddingVertical: 6 }}>
                       <Image
                         source={{ uri: imageUri }}
-                        style={styles.imagePreview}
+                        style={{
+                          width: 150,
+                          height: 200,
+                          borderRadius: 14,
+                          backgroundColor: '#E2E8F0',
+                        }}
                         resizeMode="cover"
                       />
-                      <Text style={styles.imagePickerText}>Ketuk untuk ganti foto</Text>
-                    </>
+                      <Text style={[styles.imagePickerText, { marginTop: 8 }]}>
+                        Ketuk untuk ganti foto (Rasio 3:4)
+                      </Text>
+                    </View>
                   ) : (
                     <View style={{ alignItems: 'center', paddingVertical: 10 }}>
                       <Ionicons name="camera-outline" size={28} color="#2563EB" />
                       <Text style={[styles.imagePickerText, { marginTop: 4 }]}>
-                        + Pilih Foto Barang dari Galeri
+                        + Pilih Foto Barang (Rasio 3:4)
                       </Text>
                     </View>
                   )}
