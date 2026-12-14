@@ -230,7 +230,6 @@ const liquidGlassDangerBtn: any = Platform.select({
   },
 });
 
-// Varian Tombol Kapsul Kompak untuk Kartu Laporan & Chip Filter
 const liquidPillCompactBlue: any = {
   ...liquidGlassBlueBtn,
   minHeight: 38,
@@ -274,7 +273,6 @@ const liquidIndicatorStyle: any = Platform.select({
   },
 });
 
-// Komponen Tombol Membal (Spring Scale) dengan Sentuhan Liquid Glass
 function LiquidButton({
   children,
   onPress,
@@ -449,6 +447,77 @@ export default function App() {
   const [description, setDescription] = useState<string>('');
   const [imageUri, setImageUri] = useState<string>('');
   const [editingId, setEditingId] = useState<number | null>(null);
+
+  // State Modal Crop Interaktif 3:4 (Jalan di Web & HP)
+  const [cropRawUri, setCropRawUri] = useState<string | null>(null);
+  const [cropScale, setCropScale] = useState<number>(1);
+  const cropPan = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+  const lastCropOffset = useRef({ x: 0, y: 0 });
+
+  const cropPanResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderGrant: () => {
+        cropPan.setOffset({
+          x: lastCropOffset.current.x,
+          y: lastCropOffset.current.y,
+        });
+        cropPan.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: Animated.event(
+        [null, { dx: cropPan.x, dy: cropPan.y }],
+        { useNativeDriver: false }
+      ),
+      onPanResponderRelease: (_, gesture) => {
+        cropPan.flattenOffset();
+        lastCropOffset.current = {
+          x: lastCropOffset.current.x + gesture.dx,
+          y: lastCropOffset.current.y + gesture.dy,
+        };
+      },
+    })
+  ).current;
+
+  const confirmCropWeb = () => {
+    if (!cropRawUri) return;
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const outW = 600;
+        const outH = 800; // Rasio 3:4
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const baseScale = Math.max(outW / img.width, outH / img.height);
+          const totalScale = baseScale * cropScale;
+          const drawW = img.width * totalScale;
+          const drawH = img.height * totalScale;
+          const ratio = outW / 240;
+          const dx = (outW - drawW) / 2 + lastCropOffset.current.x * ratio;
+          const dy = (outH - drawH) / 2 + lastCropOffset.current.y * ratio;
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(0, 0, outW, outH);
+          ctx.drawImage(img, dx, dy, drawW, drawH);
+          setImageUri(canvas.toDataURL('image/jpeg', 0.9));
+        } else {
+          setImageUri(cropRawUri);
+        }
+        setCropRawUri(null);
+      };
+      img.onerror = () => {
+        setImageUri(cropRawUri);
+        setCropRawUri(null);
+      };
+      img.src = cropRawUri;
+    } else {
+      setImageUri(cropRawUri);
+      setCropRawUri(null);
+    }
+  };
 
   // 6. State Hubungi Pelapor, Ruang Chat 2 Arah & Pos Satpam
   const [contactMessage, setContactMessage] = useState<string>('');
@@ -729,6 +798,7 @@ export default function App() {
     return newThreadId;
   };
 
+  // ================= PILIH FOTO & BUKA CROPPER 3:4 =================
   const pickImage = async (): Promise<void> => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permissionResult.granted) {
@@ -738,13 +808,21 @@ export default function App() {
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
+      allowsEditing: Platform.OS !== 'web',
       aspect: [3, 4],
-      quality: 0.7,
+      quality: 0.9,
     });
 
     if (!result.canceled && result.assets.length > 0) {
-      setImageUri(result.assets[0].uri);
+      const pickedUri = result.assets[0].uri;
+      if (Platform.OS === 'web') {
+        setCropScale(1);
+        cropPan.setValue({ x: 0, y: 0 });
+        lastCropOffset.current = { x: 0, y: 0 };
+        setCropRawUri(pickedUri);
+      } else {
+        setImageUri(pickedUri);
+      }
     }
   };
 
@@ -1632,6 +1710,7 @@ export default function App() {
           <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
             {subScreen === 'detail' && (
               <View style={[styles.detailCard, liquidGlassPanel, { borderRadius: 24 }]}>
+                {/* FOTO DETAIL RASIO 3:4 */}
                 <View style={{ alignItems: 'center', marginBottom: 14 }}>
                   <Image
                     source={{ uri: selectedItem.image }}
@@ -2063,10 +2142,10 @@ export default function App() {
                           setSubScreen('detail');
                         }}
                       >
-                        <View style={styles.featuredImgBox}>
+                        <View style={[styles.featuredImgBox, { height: 150, borderRadius: 14, overflow: 'hidden' }]}>
                           <Image
                             source={{ uri: feat.image }}
-                            style={styles.thumb}
+                            style={{ width: '100%', height: '100%' }}
                             resizeMode="cover"
                           />
                         </View>
@@ -2221,10 +2300,10 @@ export default function App() {
                     setSubScreen('detail');
                   }}
                 >
-                  <View style={styles.thumbBox}>
+                  <View style={[styles.thumbBox, { width: 78, height: 104, borderRadius: 14, overflow: 'hidden' }]}>
                     <Image
                       source={{ uri: item.image }}
-                      style={styles.thumb}
+                      style={{ width: '100%', height: '100%' }}
                       resizeMode="cover"
                     />
                   </View>
@@ -2293,14 +2372,14 @@ export default function App() {
                         resizeMode="cover"
                       />
                       <Text style={[styles.imagePickerText, { marginTop: 8 }]}>
-                        Ketuk untuk ganti foto (Rasio 3:4)
+                        Ketuk untuk ganti / potong ulang foto (3:4)
                       </Text>
                     </View>
                   ) : (
                     <View style={{ alignItems: 'center', paddingVertical: 10 }}>
                       <Ionicons name="camera-outline" size={28} color="#2563EB" />
                       <Text style={[styles.imagePickerText, { marginTop: 4 }]}>
-                        + Pilih Foto Barang (Rasio 3:4)
+                        + Pilih & Crop Foto Barang (Rasio 3:4)
                       </Text>
                     </View>
                   )}
@@ -2404,10 +2483,10 @@ export default function App() {
             }
             renderItem={({ item }) => (
               <View style={[styles.card, liquidGlassPanel, { borderRadius: 20 }]}>
-                <View style={styles.thumbBox}>
+                <View style={[styles.thumbBox, { width: 78, height: 104, borderRadius: 14, overflow: 'hidden' }]}>
                   <Image
                     source={{ uri: item.image }}
-                    style={styles.thumb}
+                    style={{ width: '100%', height: '100%' }}
                     resizeMode="cover"
                   />
                 </View>
@@ -2837,6 +2916,114 @@ export default function App() {
             </Text>
           </TouchableOpacity>
         </View>
+
+        {/* ================= MODAL CROP FOTO RASIO 3:4 ================= */}
+        {cropRawUri && (
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: 'rgba(15, 23, 42, 0.85)',
+              justifyContent: 'center',
+              alignItems: 'center',
+              padding: 20,
+              zIndex: 999,
+            }}
+          >
+            <View
+              style={[
+                liquidGlassPanel,
+                {
+                  width: '100%',
+                  maxWidth: 360,
+                  borderRadius: 26,
+                  padding: 18,
+                  alignItems: 'center',
+                },
+              ]}
+            >
+              <Text style={[styles.formTitle, { marginBottom: 4 }]}>
+                Sesuaikan Potongan Foto (3:4)
+              </Text>
+              <Text style={[styles.cardMeta, { marginBottom: 14, textAlign: 'center' }]}>
+                Geser foto dengan jari/mouse dan atur zoom agar pas di bingkai 3:4
+              </Text>
+
+              {/* Bingkai Crop 3:4 (240 x 320) */}
+              <View
+                {...cropPanResponder.panHandlers}
+                style={{
+                  width: 240,
+                  height: 320,
+                  borderRadius: 18,
+                  overflow: 'hidden',
+                  backgroundColor: '#0F172A',
+                  borderWidth: 2,
+                  borderColor: '#3B82F6',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <Animated.Image
+                  source={{ uri: cropRawUri }}
+                  style={{
+                    width: 240,
+                    height: 320,
+                    transform: [
+                      { translateX: cropPan.x },
+                      { translateY: cropPan.y },
+                      { scale: cropScale },
+                    ],
+                  }}
+                  resizeMode="cover"
+                />
+              </View>
+
+              {/* Tombol Zoom In / Zoom Out */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 }}>
+                <LiquidButton
+                  style={[liquidPillCompactOutline, { paddingHorizontal: 14 }]}
+                  onPress={() => setCropScale((s) => Math.max(0.8, Number((s - 0.15).toFixed(2))))}
+                >
+                  <Ionicons name="remove" size={18} color="#0F172A" />
+                </LiquidButton>
+
+                <Text style={{ fontSize: 13, fontWeight: '700', color: '#0F172A' }}>
+                  Zoom {Math.round(cropScale * 100)}%
+                </Text>
+
+                <LiquidButton
+                  style={[liquidPillCompactOutline, { paddingHorizontal: 14 }]}
+                  onPress={() => setCropScale((s) => Math.min(2.5, Number((s + 0.15).toFixed(2))))}
+                >
+                  <Ionicons name="add" size={18} color="#0F172A" />
+                </LiquidButton>
+              </View>
+
+              {/* Tombol Batal & Gunakan Foto */}
+              <View style={{ flexDirection: 'row', gap: 10, marginTop: 18, width: '100%' }}>
+                <LiquidButton
+                  containerStyle={{ flex: 1 }}
+                  style={[liquidGlassOutlineBtn, { width: '100%' }]}
+                  onPress={() => setCropRawUri(null)}
+                >
+                  <Text style={styles.btnOutlineText}>Batal</Text>
+                </LiquidButton>
+
+                <LiquidButton
+                  containerStyle={{ flex: 1 }}
+                  style={[liquidGlassBlueBtn, { width: '100%' }]}
+                  onPress={confirmCropWeb}
+                >
+                  <Text style={styles.btnText}>Gunakan Foto</Text>
+                </LiquidButton>
+              </View>
+            </View>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
